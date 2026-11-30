@@ -50,7 +50,7 @@ export default function Detail({ id }: { id: string }) {
         })
         .catch(() => {});
     }
-  }, [id, r?.activity_at]);
+  }, [id, r?.activity_at, r?.category]);
   useEffect(() => {
     if (!undoUntil) return;
     const timer = setTimeout(
@@ -156,7 +156,11 @@ export default function Detail({ id }: { id: string }) {
         <ArrowLeft size={16} />
         返回{labels[r.kind]}
       </button>
-      <article className="panel article">
+      <article
+        className={
+          r.kind === "discussion" ? "panel article discussion" : "panel article"
+        }
+      >
         <small>
           {r.category || labels[r.kind]} · {r.status || "家庭共享"}
         </small>
@@ -590,6 +594,19 @@ export default function Detail({ id }: { id: string }) {
             <details className="panel">
               <summary>討論工具</summary>
               <div className="discussion-tools">
+                {owned && r.category !== "家庭公告" && (
+                  <button
+                    onClick={() =>
+                      run(() =>
+                        write({ ...r, category: "家庭公告" }, r.version).then(
+                          () => {},
+                        ),
+                      )
+                    }
+                  >
+                    將此討論設為公告
+                  </button>
+                )}
                 {conclude ? (
                   <form
                     className="formgrid"

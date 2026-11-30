@@ -122,6 +122,7 @@ export default function Auth() {
     );
   return (
     <div className="gate">
+      <div className="status-safe-spacer" aria-hidden="true" />
       <header>
         <div className="brand">
           <img alt="" src={base + "art/favicon.png"} />

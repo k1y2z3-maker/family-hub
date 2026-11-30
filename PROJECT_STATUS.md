@@ -1,4 +1,4 @@
-# Family Hub 1.1.1 · 2026/11/30
+# Family Hub 1.1.2 · 2026/12/01
 
 正式網站 https://k1y2z3-maker.github.io/family-hub/ 。Google provider 已啟用，正式匿名讀取仍回應 401。
 
@@ -13,3 +13,5 @@
 已完成首頁摘要、清單與月曆同頁整合、跨模組留言、列點擊修正、主題與同步優化。十一份 Migration 已套用，既有身分與家庭資料保留。隔離 SQL 及應用測試九組通過；Chromium 48 組排版檢查結果見 TEST_REPORT.md。iPhone 與雙 Google 帳號的實際使用仍待驗收。
 
 1.1.1 完成第二階段介面調整。Build、九組隔離回歸及 48 組 Chromium 尺寸／主題／字級組合通過。本版無 Migration。
+
+1.1.2 完成第三階段首頁、家庭公布欄及討論閱讀更新。公告沿用原討論 id、分類、留言、已讀與置頂，選填截止日儲存在 details.announcementUntil（台北日期，含當日）。本版無 Migration。既有排序及隱藏設定按原值讀取。

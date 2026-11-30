@@ -63,7 +63,7 @@ export default function Admin() {
         </label>
       </Card>
       <Card title="服務狀態">
-        <p>App 1.1.1 · 最近同步狀態 {sync}</p>
+        <p>App 1.1.2 · 最近同步狀態 {sync}</p>
         <button
           onClick={() => run(async () => setHealth(await rpc("system_health")))}
         >
@@ -295,7 +295,7 @@ export default function Admin() {
             onClick={() =>
               run(async () => {
                 await navigator.clipboard.writeText(
-                  "Family Hub 1.1.1 · " +
+                  "Family Hub 1.1.2 · " +
                     new Date().toISOString() +
                     " · " +
                     sync,

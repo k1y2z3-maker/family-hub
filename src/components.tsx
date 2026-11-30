@@ -83,16 +83,21 @@ export function Empty({
 export function Card({
   title,
   to,
+  icon,
   children,
 }: {
   title: string;
   to?: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="panel">
       <header>
-        <h2>{title}</h2>
+        <h2>
+          {icon}
+          {title}
+        </h2>
         {to && (
           <button
             onClick={() => path(to)}

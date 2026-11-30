@@ -4,7 +4,7 @@ import { Card, Heading } from "./components";
 import { rpc, sb, base } from "./client";
 import { checked, pref } from "./data";
 import { upload } from "./media";
-import { blocks, blockOrder, quickDefault } from "./Dashboard";
+import { blocks, blockOrder, quickDefault, defaultHidden } from "./Dashboard";
 import { labels, type Kind } from "./types";
 export const notificationKinds = [
   "公告",
@@ -48,7 +48,7 @@ export default function Settings() {
     [color, setColor] = useState(me.color);
   const save = (v: Record<string, unknown>) => run(() => pref(me.id, v)),
     order: string[] = blockOrder(p.blocks),
-    hidden: string[] = p.hidden || ["投票提醒"],
+    hidden: string[] = p.hidden || (p.blocks ? ["投票提醒"] : defaultHidden),
     short: string[] = p.shortcuts || quickDefault;
   return (
     <>
@@ -139,7 +139,7 @@ export default function Settings() {
                   })
                 }
               />
-              {s}
+              {s === "重要公告" ? "家庭公布欄" : s}
             </label>
             <button
               disabled={!i}
@@ -183,7 +183,7 @@ export default function Settings() {
         </div>
         <button
           onClick={() =>
-            save({ blocks, hidden: ["投票提醒"], shortcuts: quickDefault })
+            save({ blocks, hidden: defaultHidden, shortcuts: quickDefault })
           }
         >
           恢復預設首頁

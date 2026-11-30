@@ -149,7 +149,7 @@ export default function Pages({
         <Heading title="關於 Family Hub" />
         <Card title="Family Hub">
           <p>私人家庭論壇與生活協作空間</p>
-          <small>版本 1.1.1 · Asia/Taipei</small>
+          <small>版本 1.1.2 · Asia/Taipei</small>
         </Card>
       </>
     );

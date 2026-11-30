@@ -33,7 +33,10 @@ export default function Editor({
     "editor/" +
     kind +
     "/" +
-    (row?.id || seed?.parent_id || seed?.source_id || "new");
+    (row?.id ||
+      seed?.parent_id ||
+      seed?.source_id ||
+      (seed?.category === "家庭公告" ? "announcement" : "new"));
   const [f, set] = useState<Input>({
       ...{
         kind,
@@ -225,6 +228,16 @@ export default function Editor({
                   value={f.body || ""}
                   onChange={(e) => val("body", e.target.value)}
                   placeholder="寫下想分享的內容…"
+                />
+              </label>
+            )}
+            {kind === "discussion" && f.category === "家庭公告" && (
+              <label>
+                公告顯示至（選填）
+                <input
+                  type="date"
+                  value={String(f.details?.announcementUntil || "")}
+                  onChange={(e) => detail("announcementUntil", e.target.value)}
                 />
               </label>
             )}

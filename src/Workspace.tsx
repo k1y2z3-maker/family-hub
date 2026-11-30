@@ -309,6 +309,7 @@ export function HouseholdScreen({
           </div>
         </aside>
         <main className="content">
+          <div className="status-safe-spacer" aria-hidden="true" />
           <header className="top">
             <span>
               {data.home.symbol} · {data.home.name} <i>/</i> 家庭生活手記

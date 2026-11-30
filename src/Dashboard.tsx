@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { BellRing, ChevronRight, Plus, Sun } from "lucide-react";
+import {
+  Megaphone,
+  CalendarDays,
+  ListChecks,
+  MessageCircle,
+  ShoppingBasket,
+  Activity,
+  ChevronRight,
+  Pin,
+  Plus,
+  Sun,
+} from "lucide-react";
 import { useHub } from "./context";
 import { base, sb, stamp, today } from "./client";
 import { pref } from "./data";
@@ -9,19 +20,26 @@ import { Avatar, Card, Empty, Rows, Symbol } from "./components";
 import { Photo } from "./media";
 export const blocks = [
   "重要公告",
-  "未讀摘要",
-  "最新討論",
-  "家庭待辦",
-  "我的待辦",
   "近期活動",
-  "下次旅行",
-  "重要日期",
+  "家庭待辦",
+  "最新討論",
   "採買摘要",
   "最近家庭動態",
+  "未讀摘要",
+  "我的待辦",
+  "下次旅行",
+  "重要日期",
   "投票提醒",
 ];
 export const blockOrder = (saved?: string[]) => [
   ...new Set([...(saved || []), ...blocks]),
+];
+export const defaultHidden = [
+  "未讀摘要",
+  "我的待辦",
+  "下次旅行",
+  "重要日期",
+  "投票提醒",
 ];
 export const quickDefault = ["trip", "collection"];
 export default function Dashboard() {
@@ -29,10 +47,37 @@ export default function Dashboard() {
     rows = live(data.rows),
     d = today(),
     last = useRef(data.prefs.lastVisit || new Date(0).toISOString()),
+    reads = new Map(
+      data.marks
+        .filter((m) => m.kind === "read" && m.owner === me.id)
+        .map((m) => [m.record_id, m.at]),
+    ),
+    unread = (r: (typeof rows)[number]) =>
+      (reads.get(r.id) || "") < r.activity_at,
+    newReplies = new Set(
+      rows
+        .filter(
+          (r) =>
+            r.kind === "comment" &&
+            r.parent_id &&
+            r.created_at > (reads.get(r.parent_id) || ""),
+        )
+        .map((r) => r.parent_id),
+    ),
     discussions = rows
       .filter((r) => r.kind === "discussion")
-      .sort((a, b) => b.activity_at.localeCompare(a.activity_at)),
-    tasks = rows.filter((r) => r.kind === "task" && !r.completed_at),
+      .sort(
+        (a, b) =>
+          Number(unread(b)) - Number(unread(a)) ||
+          Number(newReplies.has(b.id)) - Number(newReplies.has(a.id)) ||
+          b.activity_at.localeCompare(a.activity_at),
+      ),
+    ordinaryDiscussions = discussions.filter((r) => r.category !== "家庭公告"),
+    tasks = rows
+      .filter((r) => r.kind === "task" && !r.completed_at)
+      .sort((a, b) =>
+        (a.start_date || "9999").localeCompare(b.start_date || "9999"),
+      ),
     shopping = rows.filter((r) => r.kind === "shopping" && !r.completed_at),
     trip = rows
       .filter((r) => r.kind === "trip" && r.start_date && r.start_date >= d)
@@ -69,7 +114,13 @@ export default function Dashboard() {
       return null;
     })
     .filter((r): r is NonNullable<typeof r> => !!r)
-    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+    .sort(
+      (a, b) =>
+        a.start_date.localeCompare(b.start_date) ||
+        String(a.details.startTime || "").localeCompare(
+          String(b.details.startTime || ""),
+        ),
+    );
   const important = upcoming.find((r) =>
     ["生日", "週年紀念日", "重要日期"].includes(String(r.details.type)),
   );
@@ -96,81 +147,114 @@ export default function Dashboard() {
       active = false;
     };
   }, [newestEdit, data.prefs.hidden]);
+  const [activityLimit, setActivityLimit] = useState(3);
+  const announcements = discussions
+    .filter(
+      (r) =>
+        r.category === "家庭公告" &&
+        (!r.details.announcementUntil ||
+          String(r.details.announcementUntil) >= d),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        b.created_at.localeCompare(a.created_at),
+    )
+    .slice(0, 3);
+  const hidden: string[] =
+    data.prefs.hidden || (data.prefs.blocks ? ["投票提醒"] : defaultHidden);
+  const order = blockOrder(data.prefs.blocks);
+  const boardFirst = order.filter((s) => !hidden.includes(s))[0] === "重要公告";
+  const activity = rows
+    .flatMap((r) => [
+      {
+        r,
+        actor: r.created_by,
+        time: r.created_at,
+        action: r.kind === "comment" ? "留言" : "新增" + labels[r.kind],
+      },
+      ...(r.completed_at && r.completed_by
+        ? [
+            {
+              r,
+              actor: r.completed_by,
+              time: r.completed_at,
+              action: "完成" + labels[r.kind],
+            },
+          ]
+        : []),
+    ])
+    .concat(
+      edits.flatMap((e) => {
+        const r = rows.find((r) => r.id === e.record_id);
+        return r
+          ? [
+              {
+                r,
+                actor: e.actor,
+                time: e.at,
+                action: "更新" + labels[r.kind],
+              },
+            ]
+          : [];
+      }),
+    )
+    .sort((a, b) => b.time.localeCompare(a.time));
   const sections: Record<string, React.ReactNode> = {
     採買摘要: shopping.length > 0 && (
-      <Card title={"待購清單 · " + shopping.length} to="shopping">
+      <Card
+        icon={<ShoppingBasket size={18} />}
+        title={"待購清單 · " + shopping.length}
+        to="shopping"
+      >
         <Rows rows={shopping.slice(0, 2)} />
       </Card>
     ),
     最近家庭動態: (
-      <Card title="最近家庭動態">
-        {rows
-          .flatMap((r) => [
-            {
-              r,
-              actor: r.created_by,
-              time: r.created_at,
-              action: r.kind === "comment" ? "留言" : "新增" + labels[r.kind],
-            },
-            ...(r.completed_at && r.completed_by
-              ? [
-                  {
-                    r,
-                    actor: r.completed_by,
-                    time: r.completed_at,
-                    action: "完成" + labels[r.kind],
-                  },
-                ]
-              : []),
-          ])
-          .concat(
-            edits.flatMap((e) => {
-              const r = rows.find((r) => r.id === e.record_id);
-              return r
-                ? [
-                    {
-                      r,
-                      actor: e.actor,
-                      time: e.at,
-                      action: "更新" + labels[r.kind],
-                    },
-                  ]
-                : [];
-            }),
-          )
-          .sort((a, b) => b.time.localeCompare(a.time))
-          .slice(0, 5)
-          .map((e) => {
-            const member = data.members.find((m) => m.id === e.actor);
-            return (
-              <button
-                className="row"
-                key={e.r.id + e.action + e.time}
-                onClick={() =>
-                  path(
-                    "item/" + (e.r.kind === "comment" ? e.r.parent_id : e.r.id),
-                  )
-                }
-              >
-                <Avatar member={member} />
-                <span className="row-body">
-                  <strong>
-                    {member?.nickname} · {e.action}
-                  </strong>
-                  <small>
-                    {e.r.title} · {stamp(e.time)}
-                  </small>
-                </span>
-                <ChevronRight size={16} />
-              </button>
-            );
-          })}
-      </Card>
+      <details className="panel activity-feed">
+        <summary>
+          <Activity size={18} />
+          最近家庭動態
+        </summary>
+        {activity.slice(0, activityLimit).map((e) => {
+          const member = data.members.find((m) => m.id === e.actor);
+          return (
+            <button
+              className="row"
+              key={e.r.id + e.action + e.time}
+              onClick={() =>
+                path(
+                  "item/" + (e.r.kind === "comment" ? e.r.parent_id : e.r.id),
+                )
+              }
+            >
+              <Avatar member={member} />
+              <span className="row-body">
+                <strong>
+                  {member?.nickname} · {e.action}
+                </strong>
+                <small>
+                  {e.r.title} · {stamp(e.time)}
+                </small>
+              </span>
+              <ChevronRight size={16} />
+            </button>
+          );
+        })}
+        {activity.length > activityLimit && (
+          <button
+            className="text-btn"
+            onClick={() => setActivityLimit((n) => n + 12)}
+          >
+            查看更多
+          </button>
+        )}
+      </details>
     ),
     最新討論: (
-      <Card title="最新家庭討論" to="forum">
-        {discussions.length ? (
-          <Rows rows={discussions.slice(0, 4)} />
+      <Card icon={<MessageCircle size={18} />} title="最新家庭討論" to="forum">
+        {ordinaryDiscussions.length ? (
+          <Rows rows={ordinaryDiscussions.slice(0, 4)} />
         ) : (
           <Empty
             action={
@@ -187,25 +271,50 @@ export default function Dashboard() {
         )}
       </Card>
     ),
-    重要公告: discussions.some((r) => r.category === "家庭公告") && (
-      <button
-        className="announcement"
-        onClick={() =>
-          path("item/" + discussions.find((r) => r.category === "家庭公告")!.id)
-        }
-      >
-        <BellRing />
-        <span>
-          <small>家庭公告</small>
-          <strong>
-            {discussions.find((r) => r.category === "家庭公告")!.title}
-          </strong>
-        </span>
-        <ChevronRight />
-      </button>
+    重要公告: (
+      <section className="panel bulletin">
+        <header>
+          <h2>
+            <Megaphone size={18} />
+            家庭公布欄
+          </h2>
+          <button
+            className="text-btn"
+            onClick={() =>
+              edit({ kind: "discussion", seed: { category: "家庭公告" } })
+            }
+          >
+            <Plus size={16} />
+            發布公告
+          </button>
+        </header>
+        {announcements.map((r) => {
+          const author = data.members.find((m) => m.id === r.created_by);
+          return (
+            <button
+              className="row"
+              key={r.id}
+              onClick={() => path("item/" + r.id)}
+            >
+              <Avatar member={author} />
+              <span className="row-body">
+                <strong>
+                  {r.pinned && <Pin size={14} />} {r.title}
+                </strong>
+                <span className="board-summary">{r.body}</span>
+                <small>
+                  {author?.nickname} · {stamp(r.created_at)} ·{" "}
+                  {unread(r) ? "未讀" : "已讀"}
+                </small>
+              </span>
+              <ChevronRight size={16} />
+            </button>
+          );
+        })}
+      </section>
     ),
     家庭待辦: (
-      <Card title="家庭待辦" to="tasks">
+      <Card icon={<ListChecks size={18} />} title="家庭待辦" to="tasks">
         <Rows rows={tasks.slice(0, 4)} check />
       </Card>
     ),
@@ -218,8 +327,44 @@ export default function Dashboard() {
       </Card>
     ),
     近期活動: upcoming.length > 0 && (
-      <Card title="近期活動" to="calendar">
-        <Rows rows={upcoming.slice(0, 3)} />
+      <Card icon={<CalendarDays size={18} />} title="近期活動" to="calendar">
+        {upcoming.slice(0, 3).map((r) => {
+          const date = r.start_date,
+            gap = dayGap(date, d),
+            weekday = new Intl.DateTimeFormat("zh-TW", {
+              weekday: "long",
+              timeZone: "Asia/Taipei",
+            }).format(new Date(date + "T12:00:00Z"));
+          return (
+            <button
+              className="row"
+              key={r.id}
+              onClick={() => path("item/" + r.id)}
+            >
+              <time dateTime={date} className="date-tile">
+                <small>{Number(date.slice(5, 7))}月</small>
+                <b>{Number(date.slice(8))}</b>
+              </time>
+              <span className="row-body">
+                <strong>{r.title}</strong>
+                <small>
+                  {[
+                    weekday,
+                    r.details.startTime,
+                    gap === 0
+                      ? "今天"
+                      : gap === 1
+                        ? "明天"
+                        : "還有 " + gap + " 天",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </span>
+              <ChevronRight size={16} />
+            </button>
+          );
+        })}
       </Card>
     ),
     下次旅行: trip && (
@@ -346,6 +491,7 @@ export default function Dashboard() {
           </button>
         ))}
       </div>
+      {boardFirst && sections["重要公告"]}
       <div className="section-label">
         <h2>家庭近況</h2>
         <button className="text-btn" onClick={() => path("settings")}>
@@ -353,10 +499,12 @@ export default function Dashboard() {
         </button>
       </div>
       <div className="dashboard-grid">
-        {blockOrder(data.prefs.blocks)
+        {order
           .filter(
             (s) =>
-              !(data.prefs.hidden || ["投票提醒"]).includes(s) && sections[s],
+              !hidden.includes(s) &&
+              !(boardFirst && s === "重要公告") &&
+              sections[s],
           )
           .map((s) => (
             <div key={s}>{sections[s]}</div>
