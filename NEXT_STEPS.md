@@ -1,6 +1,6 @@
 # 接續工作
 
-1. family-hub 已加入 GitHub App。查看 Actions 最近一次建置及部署，在 Settings → Pages 選 GitHub Actions，核對實際 App URL。
+1. 正式網站已部署於 https://k1y2z3-maker.github.io/family-hub/ 。接下來完成 Google OAuth 與家庭白名單。
 2. 在 Google Cloud 設定 Web application OAuth，回跳 https://whjlrshgjozyjembfevd.supabase.co/auth/v1/callback ，將 Client ID 與 Secret 放入 Supabase 的 Google provider。Pages 部署後在 Supabase Authentication URL Configuration 指定實際 App 路徑。依 supabase/setup/allowlist.sql 在私人 SQL Editor 登錄四個 Email，第一個為管理員。請勿把填好的 SQL 存回版本庫。
 3. 在 Edge Function Secrets 設定 VAPID_PUBLIC_KEY、VAPID_PRIVATE_KEY、VAPID_SUBJECT 和至少 32 字元的 FAMILY_CRON_TOKEN。Vault 保存同名排程 token，GitHub Actions variables 只設定 VITE_VAPID_PUBLIC_KEY。開啟 pg_cron、pg_net 並執行 supabase/setup/schedule.sql，核對維護執行紀錄。
 4. 在隔離測試家庭依 TEST_REPORT.md 與 docs/OPERATIONS.md 執行雙帳號與實機驗收。驗證照片上傳、跨帳號快取、還原及推播。全部發布條件通過後，更新版本、建立 v1.0.0 tag 與正式 Release。
