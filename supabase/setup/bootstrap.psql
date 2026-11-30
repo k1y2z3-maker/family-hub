@@ -1,0 +1,10 @@
+-- Run with psql in a trusted terminal connected to the intended project.
+\prompt '管理員 Google Email：' fh_admin_email
+\prompt '家庭成員二 Google Email：' fh_member_two
+\prompt '家庭成員三 Google Email：' fh_member_three
+\prompt '家庭成員四 Google Email：' fh_member_four
+begin;
+insert into public.member_slots(slot,email,role) values
+(1,lower(trim(:'fh_admin_email')),'admin'),(2,lower(trim(:'fh_member_two')),'member'),
+(3,lower(trim(:'fh_member_three')),'member'),(4,lower(trim(:'fh_member_four')),'member');
+commit;

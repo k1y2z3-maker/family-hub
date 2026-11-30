@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Family Hub 家屋圖示</title>
+  <defs>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b87753"/><stop offset="1" stop-color="#945035"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#clay)"/>
+  <g transform="translate(0 3)">
+    <circle cx="334" cy="156" r="22" fill="#efbf86"/>
+    <path fill="#db9c75" d="M108 250 194 168 220 193 159 251v85h-32v-78l-7 6z"/>
+    <path d="m173 247 84-83a12 12 0 0 1 17 0l84 83" fill="none" stroke="#fff0d9" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="#fff0d9" fill-rule="evenodd" d="m266 201 75 74v57c0 9-6 15-15 15h-37v-47c0-16-10-26-23-26s-24 10-24 26v47h-36c-9 0-15-6-15-15v-57z"/>
+    <path d="M132 363h67m93 0h39" fill="none" stroke="#da9b76" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

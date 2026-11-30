@@ -1,0 +1,41 @@
+begin;
+create table public.push_devices(endpoint text primary key,owner uuid not null references public.members(id),subscription jsonb not null,updated_at timestamptz not null default now());
+alter table public.push_devices enable row level security;
+revoke all on public.push_devices from public,anon,authenticated;
+create table fh_private.deliveries(notice uuid not null references public.notifications(id) on delete cascade,endpoint text not null references public.push_devices(endpoint) on delete cascade,sent_at timestamptz,lease_until timestamptz,attempts int not null default 0,primary key(notice,endpoint));
+create function public.register_push(sub jsonb) returns void language plpgsql security definer set search_path='' as $$declare address text=sub->>'endpoint';begin
+ if not public.fh_member() or address is null or address !~ '^https://(web\.push\.apple\.com|[[:alnum:]-]+\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[[:alnum:]-]+\.notify\.windows\.com)/[^[:space:]]+$' or length(address)>3000 or coalesce(length(sub->'keys'->>'auth'),0) not between 16 and 64 or coalesce(length(sub->'keys'->>'p256dh'),0) not between 80 and 128 then raise exception '不支援的推播訂閱';end if;
+ if exists(select from public.push_devices where endpoint=address and owner<>auth.uid()) then raise exception '此裝置仍綁定其他帳號，請重新訂閱';end if;
+ insert into public.push_devices values(address,auth.uid(),sub,now()) on conflict(endpoint) do update set subscription=excluded.subscription,updated_at=now();end $$;
+create function public.forget_push(address text) returns void language sql security definer set search_path='' as $$delete from public.push_devices where owner=auth.uid() and endpoint=address$$;
+create function fh_private.quiet(p jsonb,clock_time time) returns boolean language sql immutable set search_path='' as $$select coalesce(case when p->>'quietStart'<p->>'quietEnd' then clock_time>=nullif(p->>'quietStart','')::time and clock_time<nullif(p->>'quietEnd','')::time when p->>'quietStart'>p->>'quietEnd' then clock_time>=nullif(p->>'quietStart','')::time or clock_time<nullif(p->>'quietEnd','')::time else false end,false)$$;
+create function fh_private.event_on(r public.records,d date) returns boolean language sql immutable set search_path='' as $$select r.start_date is not null and d>=r.start_date and (nullif(r.details->>'until','') is null or d<=(r.details->>'until')::date) and
+(case when r.details->>'type' in ('生日','週年紀念日') then to_char(d,'MM-DD')=to_char(r.start_date,'MM-DD')
+when r.details->>'repeat'='每週' then (d-r.start_date)%(7*greatest(1,least(100,coalesce(nullif(r.details->>'interval','')::integer,1))))=0
+when r.details->>'repeat'='每月' then extract(day from d)=extract(day from r.start_date) and ((extract(year from d)::int-extract(year from r.start_date)::int)*12+extract(month from d)::int-extract(month from r.start_date)::int)%greatest(1,coalesce(nullif(r.details->>'interval','')::int,1))=0
+when r.details->>'repeat'='每年' then to_char(d,'MM-DD')=to_char(r.start_date,'MM-DD') and (extract(year from d)::int-extract(year from r.start_date)::int)%greatest(1,coalesce(nullif(r.details->>'interval','')::int,1))=0
+else r.start_date=d end)$$;
+create function public.family_maintenance() returns void language plpgsql security definer set search_path='' as $$declare d date=(now() at time zone 'Asia/Taipei')::date;begin
+ delete from public.records where deleted_at<=now()-interval '30 days';
+ delete from public.uploads where at<now()-interval '1 day';
+ insert into public.notifications(owner,record_id,kind,dedupe)
+ select s.user_id,r.id,msg.k,r.id||':'||msg.k||':'||coalesce(r.start_date,d)||case when r.kind in ('event','exception') then ':'||d::text else '' end
+ from public.records r cross join public.member_slots s left join public.preferences p on p.owner=s.user_id cross join lateral (select case
+ when r.kind='task' and r.completed_at is null and r.start_date between d and d+1 and r.details->'assignees' ? s.user_id::text then '到期'
+ when r.kind='task' and r.completed_at is null and r.start_date<d and r.details->'assignees' ? s.user_id::text then '逾期'
+ when r.kind in ('event','exception') and fh_private.event_on(r,d+least(365,greatest(0,coalesce(nullif(r.details->>'reminder','')::int,1)))) and not exists(select from public.records x where x.parent_id=r.id and x.kind='exception' and x.deleted_at is null and x.details->>'original'=to_char(d+coalesce(nullif(r.details->>'reminder','')::int,1),'YYYY-MM-DD')) then case when r.details->>'type' in ('生日','週年紀念日') then '重要日期' else '活動' end end k) msg
+ where s.active and s.user_id is not null and r.kind in ('task','event','exception') and fh_private.live(r.id) and msg.k is not null and coalesce((p.value->'notify'->>msg.k)::boolean,true) on conflict do nothing;
+ insert into public.notifications(owner,record_id,kind,dedupe) select s.user_id,p.record_id,'投票截止',p.id||':closing:'||p.deadline from public.polls p cross join public.member_slots s left join public.preferences u on u.owner=s.user_id where s.active and s.user_id is not null and p.deadline between now() and now()+interval '1 day' and fh_private.live(p.record_id) and not exists(select from public.votes v where v.poll_id=p.id and v.owner=s.user_id) and coalesce((u.value->'notify'->>'投票截止')::boolean,true) on conflict do nothing;
+ end $$;
+create function public.lease_push() returns table(nid uuid,address text,sub jsonb,rid uuid) language plpgsql security definer set search_path='' as $$begin
+ insert into fh_private.deliveries(notice,endpoint) select n.id,d.endpoint from public.notifications n join public.push_devices d on d.owner=n.owner join public.member_slots s on s.user_id=n.owner and s.active where n.at>=greatest(d.updated_at,now()-interval '2 days') and not n.seen and n.pushed_at is null on conflict do nothing;
+ return query with next_jobs as (select j.notice,j.endpoint from fh_private.deliveries j join public.notifications n on n.id=j.notice join public.push_devices dev on dev.endpoint=j.endpoint and dev.owner=n.owner join public.member_slots s on s.user_id=n.owner and s.active left join public.preferences p on p.owner=n.owner where not n.seen and n.at>now()-interval '2 days' and fh_private.live(n.record_id) and coalesce((p.value->'notify'->>n.kind)::boolean,true) and not fh_private.quiet(p.value,(now() at time zone 'Asia/Taipei')::time) and j.sent_at is null and j.attempts<6 and coalesce(j.lease_until,'-infinity')<now() order by n.at limit 50 for update of j skip locked), claimed as (update fh_private.deliveries j set attempts=attempts+1,lease_until=now()+interval '10 minutes' from next_jobs q where j.notice=q.notice and j.endpoint=q.endpoint returning j.notice,j.endpoint) select c.notice,c.endpoint,d.subscription,n.record_id from claimed c join public.push_devices d on d.endpoint=c.endpoint join public.notifications n on n.id=c.notice;end $$;
+create function public.finish_push(nid uuid,address text,result text) returns void language plpgsql security definer set search_path='' as $$begin
+ if result='gone' then delete from public.push_devices where endpoint=address;
+ elsif result='sent' then update fh_private.deliveries set sent_at=now() where notice=nid and endpoint=address;update public.notifications set pushed_at=now() where id=nid;
+ end if;end $$;
+create function public.unused_images() returns table(path text) language sql stable security definer set search_path='' as $$ select o.name from storage.objects o where o.bucket_id='family-images' and o.created_at<now()-interval '31 days' and not exists(select from public.attachments a where a.path=o.name) and not exists(select from public.members m where m.avatar=o.name) and not exists(select from public.household h where h.cover=o.name) and not exists(select from public.uploads u where u.path=o.name) limit 100 $$;
+revoke all on function public.register_push(jsonb),public.forget_push(text),public.family_maintenance(),public.lease_push(),public.finish_push(uuid,text,text),public.unused_images() from public,anon,authenticated;
+grant execute on function public.register_push(jsonb),public.forget_push(text) to authenticated;
+grant execute on function public.family_maintenance(),public.lease_push(),public.finish_push(uuid,text,text),public.unused_images() to service_role;
+commit;
