@@ -13,3 +13,7 @@
 正式 Supabase 已核實為 Personal Apps／Free、Tokyo、PostgreSQL 17。10 份 migration 均已套用，18 張 public 表皆啟用 RLS，family-images bucket 為 private。正式匿名查詢 records 實測 HTTP 401、42501；白名單與家庭 records 均為零筆。Auth settings HTTP 200，Google provider 仍關閉。family-notify Edge Function 版本 1 已部署，VAPID、Cron 與實機推播待設定。Security Advisor 會列出對 authenticated 開放的 SECURITY DEFINER RPC，以及只能透過 RPC 操作的預設拒絕表；平台建立的 rls_auto_enable 亦被列出。這些項目需於維護時複查，並非全項安全認證。
 
 已通過八組隔離測試與正式前端建置。搜尋首次載入會分頁讀取本家庭可見記錄，長期資料量尚未壓力測試。離線閱讀限近期內容；重新連線才可得知遠端撤銷。雙帳號、iPhone、推播與外部端對端測試狀態見 TEST_REPORT.md。
+
+### GitHub 遠端驗證
+
+候選版程式已推送至 main 的 31ffe11，本機與遠端的 78 個追蹤檔案內容一致。GitHub Actions run 46331696990 的 npm ci、8 組測試、建置與 Pages artifact 上傳全部成功。部署步驟回應 HTTP 404，要求啟用 GitHub Pages。到 Settings → Pages 將 Source 選為 GitHub Actions，再重跑該次失敗工作。Google OAuth 尚待啟用。

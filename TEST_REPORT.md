@@ -18,3 +18,5 @@ PGlite 執行實際 SQL，Auth、Storage 平台介面採隔離測試結構。桌
 待測：兩個獨立 Google 帳號的即時連線與同時編輯、實際裝置的 Token refresh、iPhone 安裝及持久登入、真實推播收件、Safari 鍵盤及 HEIC 方向、正式 LINE 回跳、完整備份附件經 Storage 匯出／還原、版本更新與草稿、長時間累積資料量。逐步程序見 docs/OPERATIONS.md。正式環境檢查另見 PROJECT_STATUS.md。
 
 正式服務唯讀檢查通過：Auth settings HTTP 200、匿名 records 回傳 401／42501、正式十份 Migration、18 張表的 RLS、私有 bucket。正式兩個成員帳號及裝置推播尚未驗收。GitHub 原始碼寫入實際失敗（403）；目前授權清單僅含其他三個儲存庫。
+
+後續驗證：GitHub 寫入授權已生效。遠端 CI 成功執行 npm ci、npm test、npm run build 及 artifact 上傳；部署工作 141562916258 因 Pages 建站設定回應 404。查閱 https://github.com/k1y2z3-maker/family-hub/actions/runs/46331696990 。
