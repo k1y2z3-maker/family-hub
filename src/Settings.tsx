@@ -108,7 +108,7 @@ export default function Settings() {
           ].map(([v, t]) => (
             <button
               key={v}
-              className={(p.theme || "system") === v ? "selected" : ""}
+              className={(p.theme || "light") === v ? "selected" : ""}
               onClick={() => save({ theme: v })}
             >
               {t}

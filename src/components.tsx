@@ -15,7 +15,9 @@ import {
 import { useHub } from "./context";
 import { labels, path, type Kind, type Entry } from "./types";
 import { stamp } from "./client";
-import { write } from "./data";
+import { Photo } from "./media";
+import type {Member} from "./types";
+export function Avatar({member}:{member?:Member}) { return <span className="avatar member-avatar" title={member?.nickname} style={{background:member?.color}}><span>{member?.nickname.slice(0,1) || "家"}</span>{member?.avatar && <Photo name={member.avatar}/>}</span> }
 export const icons: Partial<Record<Kind, typeof Map>> = {
   discussion: MessageCircle,
   event: CalendarDays,
@@ -113,28 +115,13 @@ export function Rows({
       {rows.slice(0, count).map((r) => {
         const who = data.members.find((m) => m.id === r.created_by);
         return (
-          <div key={r.id} className={"row " + (r.completed_at ? "done" : "")}>
-            {check ? (
-              <button
-                className={"tick " + (r.completed_at ? "on" : "")}
-                aria-label={r.completed_at ? "取消完成" : "標記完成"}
-                onClick={() =>
-                  run(() =>
-                    write(r, r.version, r.completed_at ? "reopen" : "complete"),
-                  )
-                }
-              >
-                {r.completed_at && <Check size={16} />}
-              </button>
-            ) : (
-              <Symbol kind={r.kind} />
-            )}
-            <button className="row-body" onClick={() => path("item/" + r.id)}>
+          <button key={r.id} className={"row " + (r.completed_at ? "done" : "")} onClick={() => path("item/"+r.id)}>
+            <Avatar member={who}/><span className="row-body">
               <strong>
                 {r.pinned && <Pin size={14} />} {r.title}
               </strong>
               <small>
-                {r.category || labels[r.kind]} ·{" "}
+                建立者 {who?.nickname || "家人"} · {r.category || labels[r.kind]} ·{" "}
                 {r.start_date?.replaceAll("-", "/") ||
                   who?.nickname ||
                   stamp(r.created_at).slice(0, 10)}
@@ -176,9 +163,9 @@ export function Rows({
                   })()}
                 </span>
               )}
-            </button>
+            </span>
             <ChevronRight size={16} />
-          </div>
+          </button>
         );
       })}
       {rows.length > count && (

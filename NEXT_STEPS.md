@@ -5,3 +5,5 @@
 3. 在 Edge Function Secrets 設定 VAPID_PUBLIC_KEY、VAPID_PRIVATE_KEY、VAPID_SUBJECT 和至少 32 字元的 FAMILY_CRON_TOKEN。Vault 保存同名排程 token，GitHub Actions variables 只設定 VITE_VAPID_PUBLIC_KEY。開啟 pg_cron、pg_net 並執行 supabase/setup/schedule.sql，核對維護執行紀錄。
 4. 在隔離測試家庭依 TEST_REPORT.md 與 docs/OPERATIONS.md 執行雙帳號與實機驗收。驗證照片上傳、跨帳號快取、還原及推播。全部發布條件通過後，更新版本、建立 v1.0.0 tag 與正式 Release。
 5. 若工作區中斷，先比較遠端與檢查點。解壓後可執行 git clone -b main history/family-hub.bundle family-hub，進入該目錄，將 origin 設為 https://github.com/k1y2z3-maker/family-hub.git ，再 fetch 並比較。保留既有修改，採一般推送。
+ 
+V1.1 第一階段已調整手機手勢、工具列、整列點擊、頭像、預設暖色與草稿恢復。待確認 iOS 真機。

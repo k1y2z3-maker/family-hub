@@ -54,6 +54,7 @@ export default function Editor({
     [progress, report] = useState(""),
     [draftVersion, version] = useState(row?.version || 0);
   const [poll, setPoll] = useState<PollDraft | null>(null);
+  const initial = useRef(JSON.stringify(f));
   const saved = useRef<string | null>(null),
     key = useRef(crypto.randomUUID()),
     form = useRef<HTMLFormElement>(null);
@@ -61,11 +62,11 @@ export default function Editor({
     let alive = true;
     cached<{ form: Input; version: number; poll?: PollDraft }>(me.id, draftKey)
       .then((d) => {
-        if (alive && d?.form) {
+        if (alive && d?.form && (JSON.stringify(d.form) !== initial.current || d.poll)) {
           set(d.form);
           setPoll(d.poll || null);
           version(d.version);
-          message("已恢復上次的草稿");
+          report("已載入草稿");
         }
       })
       .catch(() => {})
@@ -77,7 +78,7 @@ export default function Editor({
     };
   }, []);
   useEffect(() => {
-    if (loaded && !saved.current)
+    if (loaded && !saved.current && (JSON.stringify(f) !== initial.current || poll))
       void cached(me.id, draftKey, {
         form: f,
         version: draftVersion,

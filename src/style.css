@@ -2,17 +2,17 @@
   box-sizing: border-box;
 }
 html {
-  --bg: #efe7db;
-  --panel: #faf4e9;
-  --soft: #eee1cf;
-  --ink: #46382e;
-  --muted: #746353;
-  --edge: #d7caba;
-  --brand: #925d40;
+  --bg: #e5d7c3;
+  --panel: #f0e4d1;
+  --soft: #e8d6bd;
+  --ink: #493b2f;
+  --muted: #715c49;
+  --edge: #d0bda5;
+  --brand: #925c3e;
   --button-text: #fff9f1;
-  --sage: #dbe4d6;
-  --blue: #dce5e9;
-  --gold: #efdebb;
+  --sage: #c8d0bb;
+  --blue: #ccdadd;
+  --gold: #e3cda3;
   --lilac: #e7dce7;
   --shadow: 0 5px 18px #5c412509;
   color-scheme: light;
@@ -1168,3 +1168,9 @@ progress {
     gap: 0.4rem;
   }
 }
+
+.member-avatar{width:2rem;height:2rem;flex:none;position:relative;overflow:hidden}
+.member-avatar .photo-placeholder{position:absolute;inset:0}
+button.row{min-height:44px;justify-content:flex-start}
+.top,.bottom{background:var(--bg)}
+@media(pointer:coarse){html{touch-action:pan-x pan-y}input,select,textarea{font-size:max(16px,1rem)}.top{padding-top:3px}}

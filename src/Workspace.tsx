@@ -189,7 +189,7 @@ export default function Workspace({
     };
   }, [page, id, reload]);
   useEffect(() => {
-    const pref = data?.prefs.theme || "system";
+    const pref = data?.prefs.theme || "light";
     document.documentElement.dataset.theme =
       pref === "system"
         ? matchMedia("(prefers-color-scheme:dark)").matches

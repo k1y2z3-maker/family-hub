@@ -21,7 +21,7 @@ export default function Auth() {
     [error, setError] = useState(""),
     [attempt, retry] = useState(0),
     [dark, setDark] = useState(
-      matchMedia("(prefers-color-scheme:dark)").matches,
+      false,
     ),
     [busy, setBusy] = useState(false);
   useEffect(() => {
