@@ -62,7 +62,7 @@ export async function snapshot(
   clocks: Clocks = {},
 ) {
   const versions = await rpc<Clocks | null>("sync_versions");
-  if (!versions) throw Error("家庭權限已失效");
+  if (!versions) return null;
   const changed = (...keys: string[]) =>
     !previous || keys.some((k) => versions[k] !== clocks[k]);
   async function one(name: string) {

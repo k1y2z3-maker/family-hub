@@ -18,6 +18,7 @@ export const blocks = [
   "重要日期",
   "採買摘要","最近家庭動態","投票提醒",
 ];
+export const blockOrder=(saved?:string[])=>[...new Set([...(saved||[]),...blocks])];
 export const quickDefault = ["trip","collection"];
 export default function Dashboard() {
   const { data, me, edit } = useHub(),
@@ -268,8 +269,8 @@ export default function Dashboard() {
         </button>
       </div>
       <div className="dashboard-grid">
-        {((data.prefs.blocks || blocks) as string[])
-          .filter((s) => !data.prefs.hidden?.includes(s) && sections[s])
+        {blockOrder(data.prefs.blocks)
+          .filter((s) => !(data.prefs.hidden || ["投票提醒"]).includes(s) && sections[s])
           .map((s) => (
             <div key={s}>{sections[s]}</div>
           ))}

@@ -129,7 +129,7 @@ export default function Editor({
         select(files.slice(i + 1));
       }
       await cached(me.id, draftKey, null);
-      await sb.from("drafts").delete().eq("owner", me.id).eq("key", draftKey);
+      if(kind==="discussion") await checked(sb.from("drafts").delete().eq("owner", me.id).eq("key", draftKey));
       await reload();
       close();
       path("item/" + (kind === "comment" ? f.parent_id : saved.current));

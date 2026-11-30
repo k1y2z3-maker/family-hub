@@ -54,7 +54,7 @@ export default function Workspace({
     [sync, status] = useState("讀取中"),
     [online, net] = useState(navigator.onLine),
     [themeTick, tick] = useState(0);
-  const memory = useRef<Awaited<ReturnType<typeof snapshot>> | undefined>(
+  const memory = useRef<NonNullable<Awaited<ReturnType<typeof snapshot>>> | undefined>(
     undefined,
   );
   const channelState = useRef("連線中");
@@ -72,8 +72,12 @@ export default function Workspace({
       }
       return;
     }
-    const member = await rpc<boolean>("fh_member");
-    if (!member) {
+    const fresh = await snapshot(
+      id,
+      memory.current?.data,
+      memory.current?.versions,
+    );
+    if (!fresh) {
       if (alive.current) {
         alive.current = false;
         set(undefined);
@@ -81,11 +85,6 @@ export default function Workspace({
       }
       return;
     }
-    const fresh = await snapshot(
-      id,
-      memory.current?.data,
-      memory.current?.versions,
-    );
     if (alive.current && n === sequence.current) {
       memory.current = fresh;
       set(fresh.data);
@@ -209,6 +208,7 @@ export default function Workspace({
       return false;
     }
   };
+  useEffect(()=>{ if(!err || !/^(此裝置已|備份已產生|私人草稿已同步|已複製)/.test(err))return; const timer=setTimeout(()=>message(""),3200); return ()=>clearTimeout(timer) },[err]);
   const me = data?.members.find((m) => m.id === id);
   if (!data || !me)
     return (

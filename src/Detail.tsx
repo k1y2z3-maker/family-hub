@@ -29,6 +29,7 @@ export default function Detail({ id }: { id: string }) {
   const { data, me, edit, run, message } = useHub(),
     r = data.rows.find((x) => x.id === id),
     [revisions, history] = useState<any[] | null>(null),
+    [undoUntil,setUndoUntil]=useState(0),
     [readCount, count] = useState<number | null>(null),
     [reply, setReply] = useState(""),
     [sending,setSending]=useState(false),
@@ -49,6 +50,7 @@ export default function Detail({ id }: { id: string }) {
         .catch(() => {});
     }
   }, [id, r?.activity_at]);
+  useEffect(()=>{if(!undoUntil)return;const timer=setTimeout(()=>setUndoUntil(0),Math.max(0,undoUntil-Date.now()));return ()=>clearTimeout(timer)},[undoUntil]);
   if (!r) return <Empty>找不到此項目，可能已被永久移除。</Empty>;
   const who = (id: string | null) =>
       data.members.find((m) => m.id === id)?.nickname || "家庭成員",
@@ -218,9 +220,9 @@ export default function Detail({ id }: { id: string }) {
           )}
           {writable && ["task", "shopping", "item"].includes(r.kind) && (
             <button
-              onClick={() => action(r.completed_at ? "reopen" : "complete")}
+              onClick={async()=>{ if(await action(r.completed_at?"reopen":"complete"))setUndoUntil(r.completed_at?0:Date.now()+7000)}}
             >
-              {r.completed_at ? "復原完成狀態" : r.kind==="shopping"?"已購買":"標記完成"}
+              {r.completed_at ? (undoUntil?"剛剛已完成 · 復原":"復原完成狀態") : r.kind==="shopping"?"已購買":"標記完成"}
             </button>
           )}
         </div>
