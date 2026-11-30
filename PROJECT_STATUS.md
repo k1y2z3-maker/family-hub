@@ -16,4 +16,4 @@
 
 ### GitHub 遠端驗證
 
-候選版程式已推送至 main 的 31ffe11，本機與遠端的 78 個追蹤檔案內容一致。GitHub Actions run 46331696990 的 npm ci、8 組測試、建置與 Pages artifact 上傳全部成功。部署步驟回應 HTTP 404，要求啟用 GitHub Pages。到 Settings → Pages 將 Source 選為 GitHub Actions，再重跑該次失敗工作。Google OAuth 尚待啟用。
+候選版程式已推送至 main 的 31ffe11，本機與遠端的 78 個追蹤檔案內容一致。GitHub Actions run 46331696990 的 npm ci、8 組測試、建置與 Pages artifact 上傳全部成功。Pages 啟用後，第二次執行部署成功。已在瀏覽器確認登入畫面，並比對全部 12 個上線檔案。正式網址 https://k1y2z3-maker.github.io/family-hub/ 。Google OAuth 尚待啟用。
