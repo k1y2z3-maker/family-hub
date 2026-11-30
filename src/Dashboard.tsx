@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { BellRing, ChevronRight, Plus, Sun } from "lucide-react";
 import { useHub } from "./context";
-import { base, today } from "./client";
+import { base, stamp, today } from "./client";
 import { pref } from "./data";
 import { live, path, dayGap, type Kind, labels } from "./types";
 import { occurs, shift } from "./calendarLogic";
-import { Card, Empty, Rows, Symbol } from "./components";
+import { Avatar, Card, Empty, Rows, Symbol } from "./components";
 import { Photo } from "./media";
 export const blocks = [
   "重要公告",
@@ -16,9 +16,9 @@ export const blocks = [
   "近期活動",
   "下次旅行",
   "重要日期",
-  "投票提醒",
+  "採買摘要","最近家庭動態","投票提醒",
 ];
-export const quickDefault = ["discussion", "shopping", "event", "trip"];
+export const quickDefault = ["trip","collection"];
 export default function Dashboard() {
   const { data, me, edit } = useHub(),
     rows = live(data.rows),
@@ -69,6 +69,8 @@ export default function Dashboard() {
     ["生日", "週年紀念日", "重要日期"].includes(String(r.details.type)),
   );
   const sections: Record<string, React.ReactNode> = {
+    採買摘要: shopping.length>0 && <Card title={"待購清單 · "+shopping.length} to="shopping"><Rows rows={shopping.slice(0,2)}/></Card>,
+    最近家庭動態: <Card title="最近家庭動態">{rows.flatMap(r=>[{r,actor:r.created_by,time:r.created_at,action:r.kind==="comment"?"留言":"新增"+labels[r.kind]},...(r.completed_at&&r.completed_by?[{r,actor:r.completed_by,time:r.completed_at,action:"完成"+labels[r.kind]}]:[])]).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,5).map(e=>{const member=data.members.find(m=>m.id===e.actor);return <button className="row" key={e.r.id+e.action} onClick={()=>path("item/"+(e.r.kind==="comment"?e.r.parent_id:e.r.id))}><Avatar member={member}/><span className="row-body"><strong>{member?.nickname} · {e.action}</strong><small>{e.r.title} · {stamp(e.time)}</small></span><ChevronRight size={16}/></button>})}</Card>,
     最新討論: (
       <Card title="最新家庭討論" to="forum">
         {discussions.length ? (
@@ -197,11 +199,9 @@ export default function Dashboard() {
             }).format(new Date())}
           </small>
           <h1>
-            {data.home.name === "Family Hub"
-              ? "我們的家庭首頁"
-              : data.home.name}
+            {data.home.name}
           </h1>
-          <p>{me.nickname}，歡迎回家。</p>
+          <p className="welcome"><Avatar member={me}/>{me.nickname}，歡迎回家。</p>
           <div className="family-faces" aria-label="家庭成員">
             {data.members
               .filter((m) => m.active)
@@ -227,7 +227,7 @@ export default function Dashboard() {
                 (
                   {
                     discussion: "forum",
-                    shopping: "shopping",
+                    shopping: "tasks",
                     event: "calendar",
                     trip: "trips",
                     task: "tasks",
@@ -244,7 +244,7 @@ export default function Dashboard() {
                 {k === "discussion"
                   ? "家庭討論"
                   : k === "shopping"
-                    ? "待購清單"
+                    ? "家庭待辦"
                     : labels[k]}
               </strong>
               <small>

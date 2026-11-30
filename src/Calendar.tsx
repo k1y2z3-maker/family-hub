@@ -9,13 +9,12 @@ export default function Calendar() {
   const { data, edit } = useHub(),
     [chosen, pick] = useState(today()),
     [month, setMonth] = useState(today().slice(0, 7) + "-01"),
-    [mode, view] = useState("月曆"),
     [filter, setFilter] = useState("");
   const rows = live(data.rows),
     first = shift(month, -new Date(month + "T12:00Z").getUTCDay()),
     days = Array.from({ length: 42 }, (_, i) => shift(first, i));
   const get = (day: string) =>
-    onDay(rows, data.polls, day).filter((o) => !filter || filter === o.kind);
+    onDay(rows, data.polls, day).filter((o) => !filter || filter === (["一般活動","exception"].includes(o.kind)?"event":o.kind));
   function move(n: number) {
     const d = new Date(month + "T12:00Z");
     d.setUTCMonth(d.getUTCMonth() + n);
@@ -60,51 +59,16 @@ export default function Calendar() {
         }
       />
       <div className="toolbar">
-        <div className="tabs">
-          {["月曆", "近期活動"].map((x) => (
-            <button
-              className={mode === x ? "active" : ""}
-              onClick={() => view(x)}
-              key={x}
-            >
-              {x}
-            </button>
-          ))}
-        </div>
         <select
           aria-label="活動篩選"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
           <option value="">所有類型</option>
-          {[
-            "event",
-            "一般活動",
-            "生日",
-            "週年紀念日",
-            "重要日期",
-            "task",
-            "trip",
-            "投票截止",
-          ].map((x, i) => (
-            <option key={x} value={x}>
-              {
-                [
-                  "活動",
-                  "一般活動",
-                  "生日",
-                  "週年紀念日",
-                  "重要日期",
-                  "待辦截止",
-                  "確認旅遊",
-                  "投票截止",
-                ][i]
-              }
-            </option>
-          ))}
+          {Object.entries({event:"家庭活動",生日:"生日",週年紀念日:"週年紀念日",重要日期:"重要日期",task:"待辦截止",trip:"已確認旅遊",...(data.polls.some(p=>p.deadline)?{投票截止:"投票截止"}:{})}).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select>
       </div>
-      {mode === "月曆" ? (
+      
         <>
           <section className="panel">
             <header>
@@ -138,7 +102,7 @@ export default function Calendar() {
                   onClick={() => pick(d)}
                   aria-label={d}
                   className={
-                    (d === chosen ? "chosen " : "") +
+                    (d === today() ? "today " : "") + (d === chosen ? "chosen " : "") +
                     (d.slice(0, 7) !== month.slice(0, 7) ? "outside" : "")
                   }
                 >
@@ -158,8 +122,7 @@ export default function Calendar() {
             {list(chosen).length ? list(chosen) : <Empty>這一天尚無安排</Empty>}
           </Card>
         </>
-      ) : (
-        <Card title="未來 90 天">
+        <Card title="近期活動 · 未來 90 天">
           {Array.from({ length: 90 }, (_, i) => shift(today(), i))
             .filter((d) => get(d).length)
             .map((d) => (
@@ -173,7 +136,6 @@ export default function Calendar() {
             (_, i) => get(shift(today(), i)).length,
           ).some(Boolean) && <Empty>近期沒有活動</Empty>}
         </Card>
-      )}
     </>
   );
 }

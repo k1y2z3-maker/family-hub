@@ -34,7 +34,7 @@ const catalog: Record<string, [string, string, Kind?]> = {
   trash: ["最近刪除", "RECENTLY DELETED"],
   search: ["全站搜尋", "SEARCH"],
 };
-export default function Pages({ route }: { route: string }) {
+export default function Pages({ route, embedded=false }: { route: string; embedded?: boolean }) {
   const { data, me, run, edit } = useHub(),
     [page, id] = route.split("/"),
     [q, query] = useState(""),
@@ -47,6 +47,14 @@ export default function Pages({ route }: { route: string }) {
     [quick, input] = useState(""),
     [unread, onlyUnread] = useState(false),
     [busy, setBusy] = useState(false);
+  if (!embedded && ["tasks","shopping","lists"].includes(page)) {
+    const items=live(data.rows);
+    return <><Heading title="待辦與清單"/>{([["tasks","task","家庭待辦事項"],["shopping","shopping","家庭待購清單"],["lists","list","其他家庭共享清單"]] as const).map(([route,kind,title])=>{
+      const label=title+" · "+items.filter(r=>r.kind===kind && !r.completed_at).length;
+      const content=<Pages key={route} route={route} embedded/>;
+      return kind==="list"?<details key={route} open={page==="lists"} className="panel"><summary>{label}</summary>{content}</details>:<section key={route}><h2>{label}</h2>{content}</section>
+    })}<details className="panel"><summary>已完成項目</summary><Rows rows={items.filter(r=>["shopping","task","list"].includes(r.kind)&&r.completed_at)}/></details></>
+  }
   if (page === "home") return <Dashboard />;
   if (page === "calendar") return <Calendar />;
   if (page === "item") return <Detail id={id} />;
@@ -253,7 +261,7 @@ export default function Pages({ route }: { route: string }) {
     );
   return (
     <>
-      <Heading
+      {!embedded && (<Heading
         title={title}
         eyebrow={sub}
         action={
@@ -264,24 +272,7 @@ export default function Pages({ route }: { route: string }) {
             </button>
           ) : undefined
         }
-      />
-      {isTasks && (
-        <div className="tabs">
-          {[
-            ["tasks", "待辦事項"],
-            ["shopping", "待購清單"],
-            ["lists", "其他清單"],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              className={page === k ? "active" : ""}
-              onClick={() => path(k)}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      )}
+      />)}
       {page === "shopping" && (
         <details className="filters">
           <summary>自訂採買分類</summary>
@@ -508,9 +499,9 @@ export default function Pages({ route }: { route: string }) {
               ))}
           </details>
         )}
-        {check && completed.length > 0 && (
+        {check && completed.length > 0 && page === "shopping" && (
           <details className="fold">
-            <summary>已完成（{completed.length}）</summary>
+            <summary>再次採買（{completed.length}）</summary>
             <Rows rows={completed} check />
             {page === "shopping" &&
               completed.map((r) => (

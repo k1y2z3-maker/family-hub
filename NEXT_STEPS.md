@@ -7,3 +7,4 @@
 5. 若工作區中斷，先比較遠端與檢查點。解壓後可執行 git clone -b main history/family-hub.bundle family-hub，進入該目錄，將 origin 設為 https://github.com/k1y2z3-maker/family-hub.git ，再 fetch 並比較。保留既有修改，採一般推送。
  
 V1.1 第一階段已調整手機手勢、工具列、整列點擊、頭像、預設暖色與草稿恢復。待確認 iOS 真機。
+首頁與家庭動態、同頁清單、月曆與近期活動整合完成。下階段為留言與同步驗證。
