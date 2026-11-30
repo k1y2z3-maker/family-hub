@@ -124,7 +124,7 @@ export default function Auth() {
     <div className="gate">
       <header>
         <div className="brand">
-          <img alt="" src={base + "art/family-mark.svg"} />
+          <img alt="" src={base + "art/favicon.png"} />
           <strong>Family Hub</strong>
         </div>
         <button

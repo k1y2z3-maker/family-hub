@@ -361,7 +361,7 @@ export default function Detail({ id }: { id: string }) {
             </Card>
           )}
           {["discussion", "comment", "candidate"].includes(r.kind) && (
-            <div className="chips">
+            <div className="reactions">
               {["👍", "❤️", "🎉"].map((x) => (
                 <button
                   key={x}
@@ -588,8 +588,8 @@ export default function Detail({ id }: { id: string }) {
           })}
           {r.kind === "discussion" && (
             <details className="panel">
-              <summary>附加功能</summary>
-              <Card title="最終討論結論">
+              <summary>討論工具</summary>
+              <div className="discussion-tools">
                 {conclude ? (
                   <form
                     className="formgrid"
@@ -624,17 +624,22 @@ export default function Detail({ id }: { id: string }) {
                     <button>儲存結論</button>
                   </form>
                 ) : (
-                  <button onClick={() => open(true)}>整理結論</button>
+                  <button onClick={() => open(true)}>整理結論與討論狀態</button>
                 )}
-              </Card>
-              {!data.polls.some((p) => p.record_id === id) && (
-                <Voting row={r} />
-              )}
+                <div className="chips">
+                  {(["task", "event", "trip"] as const).map((k) => (
+                    <button key={k} onClick={() => from(k)}>
+                      建立關聯{labels[k]}
+                    </button>
+                  ))}
+                </div>
+                {!data.polls.some((p) => p.record_id === id) && (
+                  <Voting row={r} />
+                )}
+              </div>
             </details>
           )}
-          {["discussion", "collection", "candidate", "event"].includes(
-            r.kind,
-          ) && (
+          {["collection", "candidate", "event"].includes(r.kind) && (
             <details className="panel">
               <summary>建立關聯項目</summary>
               <div className="chips">

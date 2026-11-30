@@ -294,18 +294,13 @@ export default function Dashboard() {
               timeZone: "Asia/Taipei",
             }).format(new Date())}
           </small>
-          <h1>{data.home.name}</h1>
+          <h1>
+            {data.home.name === "Family Hub" ? "我們的家" : data.home.name}
+          </h1>
           <p className="welcome">
             <Avatar member={me} />
             {me.nickname}，歡迎回家。
           </p>
-          <div className="family-faces" aria-label="家庭成員">
-            {data.members
-              .filter((m) => m.active)
-              .map((m) => (
-                <Avatar key={m.id} member={m} />
-              ))}
-          </div>
         </div>
       </section>
       <div className="quickbar">

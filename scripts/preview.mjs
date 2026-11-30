@@ -9,15 +9,15 @@ try {
   const css = await readFile("src/style.css", "utf8");
   const content = markup(),
     art = await readFile("public/art/neighborhood.webp"),
-    emblem = await readFile("public/art/family-mark.svg");
+    emblem = await readFile("public/art/favicon.png");
   const embed = content
     .replaceAll(
       "/family-hub/art/neighborhood.webp",
       "data:image/webp;base64," + art.toString("base64"),
     )
     .replaceAll(
-      "/family-hub/art/family-mark.svg",
-      "data:image/svg+xml;base64," + emblem.toString("base64"),
+      "/family-hub/art/favicon.png",
+      "data:image/png;base64," + emblem.toString("base64"),
     );
   await mkdir("docs/preview", { recursive: true });
   for (const theme of ["light", "dark"]) {

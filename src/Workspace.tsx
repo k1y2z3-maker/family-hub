@@ -280,7 +280,7 @@ export function HouseholdScreen({
       <div className="shell">
         <aside>
           <div className="brand">
-            <img src={base + "art/family-mark.svg"} alt="" />
+            <img src={base + "art/favicon.png"} alt="" />
             <strong>Family Hub</strong>
           </div>
           <nav>{primary.map(([r, l, i]) => nav(r, l, i))}</nav>

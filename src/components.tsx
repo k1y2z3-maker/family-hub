@@ -137,11 +137,26 @@ export function Rows({
                 {r.pinned && <Pin size={14} />} {r.title}
               </strong>
               <small>
-                建立者 {who?.nickname || "家人"} ·{" "}
-                {r.category || labels[r.kind]} ·{" "}
-                {r.start_date?.replaceAll("-", "/") ||
-                  who?.nickname ||
-                  stamp(r.created_at).slice(0, 10)}
+                {[
+                  Array.isArray(r.details.assignees) &&
+                    r.details.assignees.length &&
+                    "負責：" +
+                      r.details.assignees
+                        .map(
+                          (id) =>
+                            data.members.find((m) => m.id === id)?.nickname,
+                        )
+                        .filter(Boolean)
+                        .join("、"),
+                  r.start_date &&
+                    (r.kind === "task" ? "截止 " : "") +
+                      r.start_date.replaceAll("-", "/"),
+                  r.details.startTime,
+                  r.details.quantity,
+                  r.completed_at ? "已完成" : r.status,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 {r.kind === "discussion" &&
                   (() => {
                     const at =
@@ -156,10 +171,9 @@ export function Rows({
                         c.created_at > at,
                     ).length;
                     return at < r.activity_at
-                      ? " · 未讀" + (count ? " · " + count + " 則新留言" : "")
+                      ? " 未讀" + (count ? " · " + count + " 則新留言" : "")
                       : "";
                   })()}
-                {r.details.quantity ? " · " + r.details.quantity : ""}
               </small>
               {search && (
                 <span className="search-result">

@@ -115,27 +115,34 @@ export default function Calendar() {
             {"日一二三四五六".split("").map((d) => (
               <small key={d}>{d}</small>
             ))}
-            {days.map((d) => (
-              <button
-                key={d}
-                onClick={() => pick(d)}
-                aria-label={d}
-                className={
-                  (d === today() ? "today " : "") +
-                  (d === chosen ? "chosen " : "") +
-                  (d.slice(0, 7) !== month.slice(0, 7) ? "outside" : "")
-                }
-              >
-                <strong>{Number(d.slice(-2))}</strong>
-                <div>
-                  {get(d)
-                    .slice(0, 3)
-                    .map((o) => (
-                      <i key={o.kind + o.id} className={"dot " + o.kind} />
+            {days.map((d) => {
+              const events = get(d);
+              return (
+                <button
+                  key={d}
+                  onClick={() => pick(d)}
+                  aria-label={[d, ...events.map((o) => o.title)].join(" ")}
+                  className={
+                    (d === today() ? "today " : "") +
+                    (d === chosen ? "chosen " : "") +
+                    (d.slice(0, 7) !== month.slice(0, 7) ? "outside" : "")
+                  }
+                >
+                  <strong>{Number(d.slice(-2))}</strong>
+                  <span className="day-events">
+                    {events.slice(0, 2).map((o) => (
+                      <span
+                        className={"day-event " + o.kind}
+                        key={o.id + o.kind}
+                      >
+                        {o.title}
+                      </span>
                     ))}
-                </div>
-              </button>
-            ))}
+                    {events.length > 2 && <small>＋{events.length - 2}</small>}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
         <Card title={chosen.replaceAll("-", "/")}>

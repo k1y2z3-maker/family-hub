@@ -37,9 +37,11 @@ const catalog: Record<string, [string, string, Kind?]> = {
 export default function Pages({
   route,
   embedded = false,
+  sectionTitle,
 }: {
   route: string;
   embedded?: boolean;
+  sectionTitle?: string;
 }) {
   const { data, me, run, edit } = useHub(),
     [page, id] = route.split("/"),
@@ -52,6 +54,9 @@ export default function Pages({
     [kind, filterKind] = useState(""),
     [quick, input] = useState(""),
     [unread, onlyUnread] = useState(false),
+    [expanded, setExpanded] = useState(true),
+    [searching, showSearch] = useState(false),
+    [tools, showTools] = useState(false),
     [busy, setBusy] = useState(false);
   if (!embedded && ["tasks", "shopping", "lists"].includes(page)) {
     const items = live(data.rows);
@@ -69,17 +74,16 @@ export default function Pages({
             title +
             " · " +
             items.filter((r) => r.kind === kind && !r.completed_at).length;
-          const content = <Pages key={route} route={route} embedded />;
+          const content = (
+            <Pages key={route} route={route} sectionTitle={label} embedded />
+          );
           return kind === "list" ? (
-            <details key={route} open={page === "lists"} className="panel">
+            <details key={route} className="panel">
               <summary>{label}</summary>
               {content}
             </details>
           ) : (
-            <section key={route}>
-              <h2>{label}</h2>
-              {content}
-            </section>
+            <section key={route}>{content}</section>
           );
         })}
         <details className="panel">
@@ -90,6 +94,28 @@ export default function Pages({
                 ["shopping", "task", "list"].includes(r.kind) && r.completed_at,
             )}
           />
+          {items
+            .filter((r) => r.kind === "shopping" && r.completed_at)
+            .map((r) => (
+              <button
+                className="text-btn"
+                key={r.id}
+                onClick={() =>
+                  run(async () => {
+                    await write({
+                      kind: "shopping",
+                      title: r.title,
+                      body: r.body,
+                      details: r.details,
+                      category: r.category,
+                      source_id: r.id,
+                    });
+                  })
+                }
+              >
+                再次加入 · {r.title}
+              </button>
+            ))}
         </details>
       </>
     );
@@ -123,7 +149,7 @@ export default function Pages({
         <Heading title="關於 Family Hub" />
         <Card title="Family Hub">
           <p>私人家庭論壇與生活協作空間</p>
-          <small>版本 1.1.0 · Asia/Taipei</small>
+          <small>版本 1.1.1 · Asia/Taipei</small>
         </Card>
       </>
     );
@@ -331,258 +357,298 @@ export default function Pages({
           }
         />
       )}
-      {page === "shopping" && (
-        <details className="filters">
-          <summary>自訂採買分類</summary>
-          <form
-            className="quickinput"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              const name = String(new FormData(form).get("name") || "").trim();
-              if (
-                name &&
-                (await run(() =>
-                  checked(
-                    sb.from("categories").insert({ scope: "shopping", name }),
-                  ),
-                ))
-              )
-                form.reset();
-            }}
-          >
-            <input
-              aria-label="採買分類名稱"
-              name="name"
-              required
-              maxLength={64}
-            />
-            <button>加入分類</button>
-          </form>
-        </details>
-      )}
       {page === "trash" && (
         <p>刪除後保留 30 天。打開項目即可查看刪除者及還原。</p>
       )}
-      {isTasks && type && (
-        <form
-          className="quickinput"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!quick.trim() || busy) return;
-            setBusy(true);
-            try {
-              if (
-                await run(async () => {
-                  await write({ kind: type, title: quick.trim() });
-                })
-              )
-                input("");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <input
-            aria-label="快速新增"
-            placeholder={"快速新增" + labels[type] + "…"}
-            value={quick}
-            maxLength={300}
-            onChange={(e) => input(e.target.value)}
-          />
-          <button disabled={busy || !quick.trim()}>
-            <Plus size={18} />
-            {busy ? "儲存中…" : "加入"}
-          </button>
-        </form>
-      )}
       <section className="panel">
-        <div className="toolbar">
-          <label className="search">
-            <Search size={17} />
-            <input
-              aria-label="搜尋"
-              type="search"
-              placeholder={
-                page === "search"
-                  ? "輸入關鍵字搜尋家庭資料"
-                  : "搜尋" + (type ? labels[type] : "內容")
-              }
-              value={q}
-              onChange={(e) => query(e.target.value)}
-            />
-          </label>
-          <select
-            aria-label="排序"
-            value={sort}
-            onChange={(e) => order(e.target.value)}
-          >
-            {["最近活動", "最新發布", "名稱", "排序"].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <details className="filters">
-          <summary>篩選條件</summary>
-          <div className="toolbar">
-            <select
-              aria-label="成員篩選"
-              value={author}
-              onChange={(e) => member(e.target.value)}
-            >
-              <option value="">{isTasks ? "所有負責人" : "所有作者"}</option>
-              {data.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nickname}
-                </option>
-              ))}
-            </select>
-            {categories.length > 0 && (
-              <select
-                aria-label="分類篩選"
-                value={cat}
-                onChange={(e) => category(e.target.value)}
-              >
-                <option value="">所有分類</option>
-                {categories.map((c) => (
-                  <option key={c.id}>{c.name}</option>
-                ))}
-              </select>
-            )}
-            {(page === "tasks" || page === "forum") && (
-              <select
-                aria-label="狀態篩選"
-                value={state}
-                onChange={(e) => status(e.target.value)}
-              >
-                <option value="">所有狀態</option>
-                {(page === "tasks"
-                  ? ["我的待辦", "即將到期", "已逾期", "尚未開始", "進行中"]
-                  : ["討論中", "待決定", "已決定", "已結案"]
-                ).map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            )}
-            {page === "search" && (
-              <>
-                <select
-                  value={kind}
-                  aria-label="功能類型"
-                  onChange={(e) => filterKind(e.target.value)}
+        {embedded && (
+          <header className="list-heading">
+            {page !== "lists" && (
+              <h2>
+                <button
+                  className="section-toggle"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded(!expanded)}
                 >
-                  <option value="">全部功能</option>
-                  {Object.entries(labels).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-                <label>
-                  發布日期自
-                  <input
-                    type="date"
-                    value={day}
-                    onChange={(e) => since(e.target.value)}
-                  />
-                </label>
-              </>
+                  {sectionTitle}
+                </button>
+              </h2>
             )}
-            {page === "forum" && (
-              <label className="inline">
+            <button
+              aria-label={"搜尋" + (sectionTitle || title)}
+              aria-expanded={searching}
+              onClick={() => {
+                setExpanded(true);
+                showSearch(!searching);
+              }}
+            >
+              <Search size={18} />
+            </button>
+            <button
+              aria-label="排序、篩選及分類"
+              aria-expanded={tools}
+              onClick={() => {
+                setExpanded(true);
+                showTools(!tools);
+              }}
+            >
+              ⋯
+            </button>
+          </header>
+        )}
+        {expanded && (
+          <>
+            {(!embedded || searching) && (
+              <label className="search">
+                <Search size={17} />
                 <input
-                  type="checkbox"
-                  checked={unread}
-                  onChange={(e) => onlyUnread(e.target.checked)}
+                  aria-label="搜尋"
+                  type="search"
+                  placeholder={
+                    page === "search"
+                      ? "輸入關鍵字搜尋家庭資料"
+                      : "搜尋" + (type ? labels[type] : "內容")
+                  }
+                  value={q}
+                  onChange={(e) => query(e.target.value)}
                 />
-                只看未讀
               </label>
             )}
-          </div>
-        </details>
-        {page === "forum" && (
-          <button
-            className="text-btn"
-            onClick={() => run(() => rpc("read_all"))}
-          >
-            全部標記已讀
-          </button>
-        )}
-        {check && (
-          <div className="progress-label">
-            <strong>
-              {rows.length - completed.length}{" "}
-              {page === "shopping" ? "件待購" : "項待辦"}
-            </strong>
-            <small>
-              已完成 {completed.length} / {rows.length}
-            </small>
-            <progress value={completed.length} max={rows.length || 1} />
-          </div>
-        )}
-        <Rows
-          rows={check ? rows.filter((r) => !r.completed_at) : rows}
-          check={check}
-          search={page === "search" ? q : undefined}
-        />
-        {page === "shopping" && sort === "排序" && rows.length > 1 && (
-          <details className="fold">
-            <summary>調整採買順序</summary>
-            {rows
-              .filter((r) => !r.completed_at && !r.parent_id)
-              .map((r, i, a) => (
-                <div className="orderrow" key={r.id}>
-                  {r.title}
-                  <button
-                    disabled={!i}
-                    onClick={() =>
-                      run(() =>
-                        rpc("move_item", { rid: r.id, anchor: a[i - 1].id }),
-                      )
-                    }
+            {embedded && (q || cat || author || state) && (
+              <button
+                className="text-btn"
+                onClick={() => {
+                  query("");
+                  category("");
+                  member("");
+                  status("");
+                }}
+              >
+                已套用搜尋或篩選 · 清除
+              </button>
+            )}
+            {(!embedded || tools) && (
+              <div className="list-tools">
+                <div className="toolbar">
+                  <select
+                    aria-label="排序"
+                    value={sort}
+                    onChange={(e) => order(e.target.value)}
                   >
-                    上移
-                  </button>
-                  <button
-                    disabled={i === a.length - 1}
-                    onClick={() =>
-                      run(() =>
-                        rpc("move_item", { rid: a[i + 1].id, anchor: r.id }),
-                      )
-                    }
-                  >
-                    下移
-                  </button>
+                    {["最近活動", "最新發布", "名稱", "排序"].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
                 </div>
-              ))}
-          </details>
-        )}
-        {check && completed.length > 0 && page === "shopping" && (
-          <details className="fold">
-            <summary>再次採買（{completed.length}）</summary>
-            <Rows rows={completed} check />
-            {page === "shopping" &&
-              completed.map((r) => (
-                <button
-                  className="text-btn"
-                  key={r.id}
-                  onClick={() =>
-                    run(async () => {
-                      await write({
-                        kind: "shopping",
-                        title: r.title,
-                        body: r.body,
-                        details: r.details,
-                        category: r.category,
-                        source_id: r.id,
-                      });
-                    })
-                  }
+                <details className="filters">
+                  <summary>篩選條件</summary>
+                  <div className="toolbar">
+                    <select
+                      aria-label="成員篩選"
+                      value={author}
+                      onChange={(e) => member(e.target.value)}
+                    >
+                      <option value="">
+                        {isTasks ? "所有負責人" : "所有作者"}
+                      </option>
+                      {data.members.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.nickname}
+                        </option>
+                      ))}
+                    </select>
+                    {categories.length > 0 && (
+                      <select
+                        aria-label="分類篩選"
+                        value={cat}
+                        onChange={(e) => category(e.target.value)}
+                      >
+                        <option value="">所有分類</option>
+                        {categories.map((c) => (
+                          <option key={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    )}
+                    {(page === "tasks" || page === "forum") && (
+                      <select
+                        aria-label="狀態篩選"
+                        value={state}
+                        onChange={(e) => status(e.target.value)}
+                      >
+                        <option value="">所有狀態</option>
+                        {(page === "tasks"
+                          ? [
+                              "我的待辦",
+                              "即將到期",
+                              "已逾期",
+                              "尚未開始",
+                              "進行中",
+                            ]
+                          : ["討論中", "待決定", "已決定", "已結案"]
+                        ).map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    )}
+                    {page === "search" && (
+                      <>
+                        <select
+                          value={kind}
+                          aria-label="功能類型"
+                          onChange={(e) => filterKind(e.target.value)}
+                        >
+                          <option value="">全部功能</option>
+                          {Object.entries(labels).map(([k, l]) => (
+                            <option key={k} value={k}>
+                              {l}
+                            </option>
+                          ))}
+                        </select>
+                        <label>
+                          發布日期自
+                          <input
+                            type="date"
+                            value={day}
+                            onChange={(e) => since(e.target.value)}
+                          />
+                        </label>
+                      </>
+                    )}
+                    {page === "forum" && (
+                      <label className="inline">
+                        <input
+                          type="checkbox"
+                          checked={unread}
+                          onChange={(e) => onlyUnread(e.target.checked)}
+                        />
+                        只看未讀
+                      </label>
+                    )}
+                  </div>
+                </details>
+                {page === "shopping" && (
+                  <details className="filters">
+                    <summary>自訂採買分類</summary>
+                    <form
+                      className="quickinput"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const form = e.currentTarget;
+                        const name = String(
+                          new FormData(form).get("name") || "",
+                        ).trim();
+                        if (
+                          name &&
+                          (await run(() =>
+                            checked(
+                              sb
+                                .from("categories")
+                                .insert({ scope: "shopping", name }),
+                            ),
+                          ))
+                        )
+                          form.reset();
+                      }}
+                    >
+                      <input
+                        aria-label="採買分類名稱"
+                        name="name"
+                        required
+                        maxLength={64}
+                      />
+                      <button>加入分類</button>
+                    </form>
+                  </details>
+                )}
+              </div>
+            )}
+            {page === "forum" && (
+              <button
+                className="text-btn"
+                onClick={() => run(() => rpc("read_all"))}
+              >
+                全部標記已讀
+              </button>
+            )}
+            <Rows
+              rows={isTasks ? rows.filter((r) => !r.completed_at) : rows}
+              check={check}
+              search={page === "search" ? q : undefined}
+            />
+            {page === "shopping" && sort === "排序" && rows.length > 1 && (
+              <details className="fold">
+                <summary>調整採買順序</summary>
+                {rows
+                  .filter((r) => !r.completed_at && !r.parent_id)
+                  .map((r, i, a) => (
+                    <div className="orderrow" key={r.id}>
+                      {r.title}
+                      <button
+                        disabled={!i}
+                        onClick={() =>
+                          run(() =>
+                            rpc("move_item", {
+                              rid: r.id,
+                              anchor: a[i - 1].id,
+                            }),
+                          )
+                        }
+                      >
+                        上移
+                      </button>
+                      <button
+                        disabled={i === a.length - 1}
+                        onClick={() =>
+                          run(() =>
+                            rpc("move_item", {
+                              rid: a[i + 1].id,
+                              anchor: r.id,
+                            }),
+                          )
+                        }
+                      >
+                        下移
+                      </button>
+                    </div>
+                  ))}
+              </details>
+            )}
+            {isTasks && type && (
+              <details className="add-item">
+                <summary>＋ 快速新增{labels[type]}</summary>
+                <form
+                  className="quickinput"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!quick.trim() || busy) return;
+                    setBusy(true);
+                    try {
+                      if (
+                        await run(async () => {
+                          await write({ kind: type, title: quick.trim() });
+                        })
+                      )
+                        input("");
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
                 >
-                  再次加入 · {r.title}
-                </button>
-              ))}
-          </details>
+                  <input
+                    aria-label="快速新增"
+                    placeholder={"快速新增" + labels[type] + "…"}
+                    value={quick}
+                    maxLength={300}
+                    onChange={(e) => input(e.target.value)}
+                  />
+                  <button disabled={busy || !quick.trim()}>
+                    <Plus size={18} />
+                    {busy ? "儲存中…" : "加入"}
+                  </button>
+                </form>
+              </details>
+            )}
+          </>
         )}
       </section>
     </>

@@ -6,6 +6,23 @@ import "./style.css";
 function App() {
   const [worker, setWorker] = useState<ServiceWorker | null>(null);
   useEffect(() => {
+    const root = document.documentElement;
+    const updateColor = () =>
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute(
+          "content",
+          getComputedStyle(root).getPropertyValue("--bg").trim(),
+        );
+    const observer = new MutationObserver(updateColor);
+    updateColor();
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
     if (!matchMedia("(pointer:coarse)").matches) return;
     const prevent = (e: Event) => e.preventDefault();
     document.addEventListener("gesturestart", prevent, { passive: false });
