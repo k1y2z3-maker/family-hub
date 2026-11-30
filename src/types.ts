@@ -77,6 +77,7 @@ export interface Vote {
   choices: number[];
 }
 export interface Notice {
+  dedupe?: string;
   id: string;
   record_id: string | null;
   kind: string;

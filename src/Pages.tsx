@@ -4,7 +4,7 @@ import { useHub } from "./context";
 import { today, rpc, sb, stamp } from "./client";
 import { checked, write } from "./data";
 import { live, labels, path, type Kind, type Entry } from "./types";
-import { Heading, Rows, Card, Empty } from "./components";
+import { Avatar, Heading, Rows, Card, Empty } from "./components";
 import Dashboard from "./Dashboard";
 import Calendar from "./Calendar";
 import Detail from "./Detail";
@@ -34,7 +34,13 @@ const catalog: Record<string, [string, string, Kind?]> = {
   trash: ["最近刪除", "RECENTLY DELETED"],
   search: ["全站搜尋", "SEARCH"],
 };
-export default function Pages({ route, embedded=false }: { route: string; embedded?: boolean }) {
+export default function Pages({
+  route,
+  embedded = false,
+}: {
+  route: string;
+  embedded?: boolean;
+}) {
   const { data, me, run, edit } = useHub(),
     [page, id] = route.split("/"),
     [q, query] = useState(""),
@@ -47,13 +53,46 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
     [quick, input] = useState(""),
     [unread, onlyUnread] = useState(false),
     [busy, setBusy] = useState(false);
-  if (!embedded && ["tasks","shopping","lists"].includes(page)) {
-    const items=live(data.rows);
-    return <><Heading title="待辦與清單"/>{([["tasks","task","家庭待辦事項"],["shopping","shopping","家庭待購清單"],["lists","list","其他家庭共享清單"]] as const).map(([route,kind,title])=>{
-      const label=title+" · "+items.filter(r=>r.kind===kind && !r.completed_at).length;
-      const content=<Pages key={route} route={route} embedded/>;
-      return kind==="list"?<details key={route} open={page==="lists"} className="panel"><summary>{label}</summary>{content}</details>:<section key={route}><h2>{label}</h2>{content}</section>
-    })}<details className="panel"><summary>已完成項目</summary><Rows rows={items.filter(r=>["shopping","task","list"].includes(r.kind)&&r.completed_at)}/></details></>
+  if (!embedded && ["tasks", "shopping", "lists"].includes(page)) {
+    const items = live(data.rows);
+    return (
+      <>
+        <Heading title="待辦與清單" />
+        {(
+          [
+            ["tasks", "task", "家庭待辦事項"],
+            ["shopping", "shopping", "家庭待購清單"],
+            ["lists", "list", "其他家庭共享清單"],
+          ] as const
+        ).map(([route, kind, title]) => {
+          const label =
+            title +
+            " · " +
+            items.filter((r) => r.kind === kind && !r.completed_at).length;
+          const content = <Pages key={route} route={route} embedded />;
+          return kind === "list" ? (
+            <details key={route} open={page === "lists"} className="panel">
+              <summary>{label}</summary>
+              {content}
+            </details>
+          ) : (
+            <section key={route}>
+              <h2>{label}</h2>
+              {content}
+            </section>
+          );
+        })}
+        <details className="panel">
+          <summary>已完成項目</summary>
+          <Rows
+            rows={items.filter(
+              (r) =>
+                ["shopping", "task", "list"].includes(r.kind) && r.completed_at,
+            )}
+          />
+        </details>
+      </>
+    );
   }
   if (page === "home") return <Dashboard />;
   if (page === "calendar") return <Calendar />;
@@ -84,7 +123,7 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
         <Heading title="關於 Family Hub" />
         <Card title="Family Hub">
           <p>私人家庭論壇與生活協作空間</p>
-          <small>版本 1.0.0-rc.1 · Asia/Taipei</small>
+          <small>版本 1.1.0 · Asia/Taipei</small>
         </Card>
       </>
     );
@@ -156,6 +195,23 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
                     })
                   }
                 >
+                  {[
+                    "提及",
+                    "回覆",
+                    "新留言",
+                    "公告",
+                    "新討論",
+                    "活動",
+                  ].includes(n.kind) &&
+                    (() => {
+                      const source = data.rows.find(
+                        (r) => r.id === n.dedupe?.split(":")[0],
+                      );
+                      const actor = data.members.find(
+                        (m) => m.id === source?.created_by,
+                      );
+                      return actor ? <Avatar member={actor} /> : null;
+                    })()}
                   <b>
                     {n.seen ? "" : "● "}
                     {n.kind}
@@ -261,18 +317,20 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
     );
   return (
     <>
-      {!embedded && (<Heading
-        title={title}
-        eyebrow={sub}
-        action={
-          type ? (
-            <button className="primary" onClick={() => edit({ kind: type })}>
-              <Plus size={16} />
-              {type === "discussion" ? "發起討論" : "新增"}
-            </button>
-          ) : undefined
-        }
-      />)}
+      {!embedded && (
+        <Heading
+          title={title}
+          eyebrow={sub}
+          action={
+            type ? (
+              <button className="primary" onClick={() => edit({ kind: type })}>
+                <Plus size={16} />
+                {type === "discussion" ? "發起討論" : "新增"}
+              </button>
+            ) : undefined
+          }
+        />
+      )}
       {page === "shopping" && (
         <details className="filters">
           <summary>自訂採買分類</summary>
@@ -334,7 +392,7 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
           />
           <button disabled={busy || !quick.trim()}>
             <Plus size={18} />
-            加入
+            {busy ? "儲存中…" : "加入"}
           </button>
         </form>
       )}

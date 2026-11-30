@@ -14,7 +14,12 @@ export default function Calendar() {
     first = shift(month, -new Date(month + "T12:00Z").getUTCDay()),
     days = Array.from({ length: 42 }, (_, i) => shift(first, i));
   const get = (day: string) =>
-    onDay(rows, data.polls, day).filter((o) => !filter || filter === (["一般活動","exception"].includes(o.kind)?"event":o.kind));
+    onDay(rows, data.polls, day).filter(
+      (o) =>
+        !filter ||
+        filter ===
+          (["一般活動", "exception"].includes(o.kind) ? "event" : o.kind),
+    );
   function move(n: number) {
     const d = new Date(month + "T12:00Z");
     d.setUTCMonth(d.getUTCMonth() + n);
@@ -65,77 +70,92 @@ export default function Calendar() {
           onChange={(e) => setFilter(e.target.value)}
         >
           <option value="">所有類型</option>
-          {Object.entries({event:"家庭活動",生日:"生日",週年紀念日:"週年紀念日",重要日期:"重要日期",task:"待辦截止",trip:"已確認旅遊",...(data.polls.some(p=>p.deadline)?{投票截止:"投票截止"}:{})}).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          {Object.entries({
+            event: "家庭活動",
+            生日: "生日",
+            週年紀念日: "週年紀念日",
+            重要日期: "重要日期",
+            task: "待辦截止",
+            trip: "已確認旅遊",
+            ...(data.polls.some((p) => p.deadline)
+              ? { 投票截止: "投票截止" }
+              : {}),
+          }).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
-      
-        <>
-          <section className="panel">
-            <header>
-              <h2>
-                {month.slice(0, 4)} 年 {Number(month.slice(5, 7))} 月
-              </h2>
-              <div className="actions">
-                <button aria-label="上個月" onClick={() => move(-1)}>
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  onClick={() => {
-                    setMonth(today().slice(0, 7) + "-01");
-                    pick(today());
-                  }}
-                >
-                  今天
-                </button>
-                <button aria-label="下個月" onClick={() => move(1)}>
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </header>
-            <div className="month">
-              {"日一二三四五六".split("").map((d) => (
-                <small key={d}>{d}</small>
-              ))}
-              {days.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => pick(d)}
-                  aria-label={d}
-                  className={
-                    (d === today() ? "today " : "") + (d === chosen ? "chosen " : "") +
-                    (d.slice(0, 7) !== month.slice(0, 7) ? "outside" : "")
-                  }
-                >
-                  <strong>{Number(d.slice(-2))}</strong>
-                  <div>
-                    {get(d)
-                      .slice(0, 3)
-                      .map((o) => (
-                        <i key={o.kind + o.id} className={"dot " + o.kind} />
-                      ))}
-                  </div>
-                </button>
-              ))}
+
+      <>
+        <section className="panel">
+          <header>
+            <h2>
+              {month.slice(0, 4)} 年 {Number(month.slice(5, 7))} 月
+            </h2>
+            <div className="actions">
+              <button aria-label="上個月" onClick={() => move(-1)}>
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() => {
+                  setMonth(today().slice(0, 7) + "-01");
+                  pick(today());
+                }}
+              >
+                今天
+              </button>
+              <button aria-label="下個月" onClick={() => move(1)}>
+                <ChevronRight size={16} />
+              </button>
             </div>
-          </section>
-          <Card title={chosen.replaceAll("-", "/")}>
-            {list(chosen).length ? list(chosen) : <Empty>這一天尚無安排</Empty>}
-          </Card>
-        </>
-        <Card title="近期活動 · 未來 90 天">
-          {Array.from({ length: 90 }, (_, i) => shift(today(), i))
-            .filter((d) => get(d).length)
-            .map((d) => (
-              <div key={d}>
-                <h3>{d.replaceAll("-", "/")}</h3>
-                {list(d)}
-              </div>
+          </header>
+          <div className="month">
+            {"日一二三四五六".split("").map((d) => (
+              <small key={d}>{d}</small>
             ))}
-          {!Array.from(
-            { length: 90 },
-            (_, i) => get(shift(today(), i)).length,
-          ).some(Boolean) && <Empty>近期沒有活動</Empty>}
+            {days.map((d) => (
+              <button
+                key={d}
+                onClick={() => pick(d)}
+                aria-label={d}
+                className={
+                  (d === today() ? "today " : "") +
+                  (d === chosen ? "chosen " : "") +
+                  (d.slice(0, 7) !== month.slice(0, 7) ? "outside" : "")
+                }
+              >
+                <strong>{Number(d.slice(-2))}</strong>
+                <div>
+                  {get(d)
+                    .slice(0, 3)
+                    .map((o) => (
+                      <i key={o.kind + o.id} className={"dot " + o.kind} />
+                    ))}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+        <Card title={chosen.replaceAll("-", "/")}>
+          {list(chosen).length ? list(chosen) : <Empty>這一天尚無安排</Empty>}
         </Card>
+      </>
+      <Card title="近期活動 · 未來 90 天">
+        {Array.from({ length: 90 }, (_, i) => shift(today(), i))
+          .filter((d) => get(d).length)
+          .map((d) => (
+            <div key={d}>
+              <h3>{d.replaceAll("-", "/")}</h3>
+              {list(d)}
+            </div>
+          ))}
+        {!Array.from(
+          { length: 90 },
+          (_, i) => get(shift(today(), i)).length,
+        ).some(Boolean) && <Empty>近期沒有活動</Empty>}
+      </Card>
     </>
   );
 }

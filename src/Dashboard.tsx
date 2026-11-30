@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BellRing, ChevronRight, Plus, Sun } from "lucide-react";
 import { useHub } from "./context";
-import { base, stamp, today } from "./client";
+import { base, sb, stamp, today } from "./client";
 import { pref } from "./data";
 import { live, path, dayGap, type Kind, labels } from "./types";
 import { occurs, shift } from "./calendarLogic";
@@ -16,10 +16,14 @@ export const blocks = [
   "近期活動",
   "下次旅行",
   "重要日期",
-  "採買摘要","最近家庭動態","投票提醒",
+  "採買摘要",
+  "最近家庭動態",
+  "投票提醒",
 ];
-export const blockOrder=(saved?:string[])=>[...new Set([...(saved||[]),...blocks])];
-export const quickDefault = ["trip","collection"];
+export const blockOrder = (saved?: string[]) => [
+  ...new Set([...(saved || []), ...blocks]),
+];
+export const quickDefault = ["trip", "collection"];
 export default function Dashboard() {
   const { data, me, edit } = useHub(),
     rows = live(data.rows),
@@ -69,9 +73,100 @@ export default function Dashboard() {
   const important = upcoming.find((r) =>
     ["生日", "週年紀念日", "重要日期"].includes(String(r.details.type)),
   );
+  const [edits, setEdits] = useState<
+    { record_id: string; actor: string; at: string }[]
+  >([]);
+  const newestEdit = rows.reduce(
+    (v, r) => (r.updated_at > v ? r.updated_at : v),
+    "",
+  );
+  useEffect(() => {
+    if (!navigator.onLine || data.prefs.hidden?.includes("最近家庭動態"))
+      return;
+    let active = true;
+    sb.from("revisions")
+      .select("record_id,actor,at")
+      .eq("action", "save")
+      .order("id", { ascending: false })
+      .limit(8)
+      .then(({ data }) => {
+        if (active && data) setEdits(data);
+      });
+    return () => {
+      active = false;
+    };
+  }, [newestEdit, data.prefs.hidden]);
   const sections: Record<string, React.ReactNode> = {
-    採買摘要: shopping.length>0 && <Card title={"待購清單 · "+shopping.length} to="shopping"><Rows rows={shopping.slice(0,2)}/></Card>,
-    最近家庭動態: <Card title="最近家庭動態">{rows.flatMap(r=>[{r,actor:r.created_by,time:r.created_at,action:r.kind==="comment"?"留言":"新增"+labels[r.kind]},...(r.completed_at&&r.completed_by?[{r,actor:r.completed_by,time:r.completed_at,action:"完成"+labels[r.kind]}]:[])]).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,5).map(e=>{const member=data.members.find(m=>m.id===e.actor);return <button className="row" key={e.r.id+e.action} onClick={()=>path("item/"+(e.r.kind==="comment"?e.r.parent_id:e.r.id))}><Avatar member={member}/><span className="row-body"><strong>{member?.nickname} · {e.action}</strong><small>{e.r.title} · {stamp(e.time)}</small></span><ChevronRight size={16}/></button>})}</Card>,
+    採買摘要: shopping.length > 0 && (
+      <Card title={"待購清單 · " + shopping.length} to="shopping">
+        <Rows rows={shopping.slice(0, 2)} />
+      </Card>
+    ),
+    最近家庭動態: (
+      <Card title="最近家庭動態">
+        {rows
+          .flatMap((r) => [
+            {
+              r,
+              actor: r.created_by,
+              time: r.created_at,
+              action: r.kind === "comment" ? "留言" : "新增" + labels[r.kind],
+            },
+            ...(r.completed_at && r.completed_by
+              ? [
+                  {
+                    r,
+                    actor: r.completed_by,
+                    time: r.completed_at,
+                    action: "完成" + labels[r.kind],
+                  },
+                ]
+              : []),
+          ])
+          .concat(
+            edits.flatMap((e) => {
+              const r = rows.find((r) => r.id === e.record_id);
+              return r
+                ? [
+                    {
+                      r,
+                      actor: e.actor,
+                      time: e.at,
+                      action: "更新" + labels[r.kind],
+                    },
+                  ]
+                : [];
+            }),
+          )
+          .sort((a, b) => b.time.localeCompare(a.time))
+          .slice(0, 5)
+          .map((e) => {
+            const member = data.members.find((m) => m.id === e.actor);
+            return (
+              <button
+                className="row"
+                key={e.r.id + e.action + e.time}
+                onClick={() =>
+                  path(
+                    "item/" + (e.r.kind === "comment" ? e.r.parent_id : e.r.id),
+                  )
+                }
+              >
+                <Avatar member={member} />
+                <span className="row-body">
+                  <strong>
+                    {member?.nickname} · {e.action}
+                  </strong>
+                  <small>
+                    {e.r.title} · {stamp(e.time)}
+                  </small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            );
+          })}
+      </Card>
+    ),
     最新討論: (
       <Card title="最新家庭討論" to="forum">
         {discussions.length ? (
@@ -199,22 +294,16 @@ export default function Dashboard() {
               timeZone: "Asia/Taipei",
             }).format(new Date())}
           </small>
-          <h1>
-            {data.home.name}
-          </h1>
-          <p className="welcome"><Avatar member={me}/>{me.nickname}，歡迎回家。</p>
+          <h1>{data.home.name}</h1>
+          <p className="welcome">
+            <Avatar member={me} />
+            {me.nickname}，歡迎回家。
+          </p>
           <div className="family-faces" aria-label="家庭成員">
             {data.members
               .filter((m) => m.active)
               .map((m) => (
-                <span
-                  key={m.id}
-                  className="avatar"
-                  title={m.nickname}
-                  style={{ background: m.color }}
-                >
-                  {m.avatar ? <Photo name={m.avatar} /> : m.nickname.slice(-1)}
-                </span>
+                <Avatar key={m.id} member={m} />
               ))}
           </div>
         </div>
@@ -270,7 +359,10 @@ export default function Dashboard() {
       </div>
       <div className="dashboard-grid">
         {blockOrder(data.prefs.blocks)
-          .filter((s) => !(data.prefs.hidden || ["投票提醒"]).includes(s) && sections[s])
+          .filter(
+            (s) =>
+              !(data.prefs.hidden || ["投票提醒"]).includes(s) && sections[s],
+          )
           .map((s) => (
             <div key={s}>{sections[s]}</div>
           ))}

@@ -8,6 +8,7 @@ async function digest(bytes: Uint8Array) {
 }
 export async function backup() {
   const values = await rpc<any>("export_family");
+  values.app = "1.1.0";
   const files: Record<string, Uint8Array> = {
     "family.json": strToU8(JSON.stringify(values, null, 2)),
   };

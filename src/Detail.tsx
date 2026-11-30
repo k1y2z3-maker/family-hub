@@ -29,14 +29,15 @@ export default function Detail({ id }: { id: string }) {
   const { data, me, edit, run, message } = useHub(),
     r = data.rows.find((x) => x.id === id),
     [revisions, history] = useState<any[] | null>(null),
-    [undoUntil,setUndoUntil]=useState(0),
+    [undoUntil, setUndoUntil] = useState(0),
     [readCount, count] = useState<number | null>(null),
     [reply, setReply] = useState(""),
-    [sending,setSending]=useState(false),
-    [quote,setQuote]=useState<Entry | null>(null),
+    [sending, setSending] = useState(false),
+    [quote, setQuote] = useState<Entry | null>(null),
     [target, choose] = useState(""),
     [conclude, open] = useState(false),
-    [date, pick] = useState(""),
+    [lastEditor, setLastEditor] = useState("");
+  const [date, pick] = useState(""),
     [clone, copy] = useState(false),
     [candidate, withCandidate] = useState(true),
     [prep, withPrep] = useState(true);
@@ -50,7 +51,30 @@ export default function Detail({ id }: { id: string }) {
         .catch(() => {});
     }
   }, [id, r?.activity_at]);
-  useEffect(()=>{if(!undoUntil)return;const timer=setTimeout(()=>setUndoUntil(0),Math.max(0,undoUntil-Date.now()));return ()=>clearTimeout(timer)},[undoUntil]);
+  useEffect(() => {
+    if (!undoUntil) return;
+    const timer = setTimeout(
+      () => setUndoUntil(0),
+      Math.max(0, undoUntil - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [undoUntil]);
+  useEffect(() => {
+    let active = true;
+    if (r && r.version > 1 && navigator.onLine)
+      sb.from("revisions")
+        .select("actor")
+        .eq("record_id", id)
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (active) setLastEditor(data?.actor || "");
+        });
+    return () => {
+      active = false;
+    };
+  }, [id, r?.version]);
   if (!r) return <Empty>找不到此項目，可能已被永久移除。</Empty>;
   const who = (id: string | null) =>
       data.members.find((m) => m.id === id)?.nickname || "家庭成員",
@@ -70,9 +94,11 @@ export default function Detail({ id }: { id: string }) {
     writable = active.some((x) => x.id === id),
     childKinds: Partial<Record<Kind, Kind[]>> = {
       discussion: ["comment"],
-      task: ["comment","item"],shopping:["comment"],
+      task: ["comment", "item"],
+      shopping: ["comment"],
       list: ["item"],
-      trip: ["comment",
+      trip: [
+        "comment",
         "stop",
         "candidate",
         "transport",
@@ -81,7 +107,7 @@ export default function Detail({ id }: { id: string }) {
         "list",
         "shopping",
       ],
-      event: ["comment","task", "list"],
+      event: ["comment", "task", "list"],
     },
     from = (k: Kind) =>
       edit({
@@ -136,9 +162,13 @@ export default function Detail({ id }: { id: string }) {
         </small>
         <h1>{r.title}</h1>
         <small>
-          <Avatar member={data.members.find(m=>m.id===r.created_by)}/> 建立者 {who(r.created_by)} · {stamp(r.created_at)}
+          <Avatar member={data.members.find((m) => m.id === r.created_by)} />{" "}
+          建立者 {who(r.created_by)} · {stamp(r.created_at)}
           {r.updated_at !== r.created_at
-            ? " · 更新 " + stamp(r.updated_at)
+            ? " · " +
+              (lastEditor ? who(lastEditor) : "") +
+              " 更新 " +
+              stamp(r.updated_at)
             : ""}
         </small>
         {r.start_date && (
@@ -167,7 +197,10 @@ export default function Detail({ id }: { id: string }) {
             </div>
           ))}
         {Array.isArray(r.details.assignees) && (
-          <p>負責或參與成員 · {r.details.assignees.map(who).join("、")}</p>
+          <p>
+            {r.kind === "task" || r.kind === "shopping" ? "負責人" : "參與成員"}{" "}
+            · {r.details.assignees.map(who).join("、")}
+          </p>
         )}
         {r.completed_at && (
           <p>
@@ -220,9 +253,18 @@ export default function Detail({ id }: { id: string }) {
           )}
           {writable && ["task", "shopping", "item"].includes(r.kind) && (
             <button
-              onClick={async()=>{ if(await action(r.completed_at?"reopen":"complete"))setUndoUntil(r.completed_at?0:Date.now()+7000)}}
+              onClick={async () => {
+                if (await action(r.completed_at ? "reopen" : "complete"))
+                  setUndoUntil(r.completed_at ? 0 : Date.now() + 7000);
+              }}
             >
-              {r.completed_at ? (undoUntil?"剛剛已完成 · 復原":"復原完成狀態") : r.kind==="shopping"?"已購買":"標記完成"}
+              {r.completed_at
+                ? undoUntil
+                  ? "剛剛已完成 · 復原"
+                  : "復原完成狀態"
+                : r.kind === "shopping"
+                  ? "已購買"
+                  : "標記完成"}
             </button>
           )}
         </div>
@@ -242,8 +284,13 @@ export default function Detail({ id }: { id: string }) {
       ) : null}
       {writable && (
         <>
-          {r.kind==="discussion" && r.details.conclusion && <Card title="討論結論"><Rich s={String(r.details.conclusion)}/></Card>}
-          {r.kind==="discussion" && data.polls.some(p=>p.record_id===id) && <Voting row={r}/>}
+          {r.kind === "discussion" && r.details.conclusion && (
+            <Card title="討論結論">
+              <Rich s={String(r.details.conclusion)} />
+            </Card>
+          )}
+          {r.kind === "discussion" &&
+            data.polls.some((p) => p.record_id === id) && <Voting row={r} />}
           {r.kind === "event" && (
             <Card title="出席確認">
               <div className="chips">
@@ -342,29 +389,49 @@ export default function Detail({ id }: { id: string }) {
               >
                 {ch.length > 0 &&
                   (k === "comment" ? (
-                    ch.sort((a,b)=>a.created_at.localeCompare(b.created_at)).map((c) => (
-                      <div key={c.id} className="comment">
-                        <small>
-                          <Avatar member={data.members.find(m=>m.id===c.created_by)}/> {who(c.created_by)} · {stamp(c.created_at)}
-                        </small>
-                        {c.details.quote && (
-                          <blockquote>{String(c.details.quote)}</blockquote>
-                        )}
-                        <Rich s={c.body} />
-                        <div className="photos">
-                          {data.images
-                            .filter((i) => i.record_id === c.id)
-                            .map((i) => (
-                              <Photo key={i.id} name={i.path} zoom />
-                            ))}
+                    ch
+                      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+                      .map((c) => (
+                        <div key={c.id} className="comment">
+                          <small>
+                            <Avatar
+                              member={data.members.find(
+                                (m) => m.id === c.created_by,
+                              )}
+                            />{" "}
+                            {who(c.created_by)} · {stamp(c.created_at)}
+                          </small>
+                          {c.details.quote && (
+                            <blockquote>{String(c.details.quote)}</blockquote>
+                          )}
+                          <Rich s={c.body} />
+                          <div className="photos">
+                            {data.images
+                              .filter((i) => i.record_id === c.id)
+                              .map((i) => (
+                                <Photo key={i.id} name={i.path} zoom />
+                              ))}
+                          </div>
+                          <div className="actions">
+                            <button
+                              onClick={() => {
+                                setQuote(c);
+                                document
+                                  .getElementById("inline-reply")
+                                  ?.focus();
+                              }}
+                            >
+                              回覆
+                            </button>
+                            <details>
+                              <summary aria-label="更多留言操作">⋯</summary>
+                              <button onClick={() => path("item/" + c.id)}>
+                                留言詳情
+                              </button>
+                            </details>
+                          </div>
                         </div>
-                        <div className="actions">
-                          <button
-                            onClick={()=>{setQuote(c);document.getElementById("inline-reply")?.focus()}}>回覆</button>
-                          <details><summary aria-label="更多留言操作">⋯</summary><button onClick={()=>path("item/"+c.id)}>留言詳情</button></details>
-                        </div>
-                      </div>
-                    ))
+                      ))
                   ) : (
                     <>
                       {["item", "task", "shopping"].includes(k) && (
@@ -451,10 +518,59 @@ export default function Detail({ id }: { id: string }) {
                       )}
                     </>
                   ))}
-                {k==="comment" && <form className="formgrid" onSubmit={async e=>{e.preventDefault();if(sending||!reply.trim())return;setSending(true);try{if(await run(()=>write({kind:"comment",parent_id:id,title:reply.trim().slice(0,120),body:reply.trim(),details:quote?{quote:quote.body.slice(0,180),replyTo:quote.id}:{}}))){setReply("");setQuote(null)}}finally{setSending(false)}}}>
-                  {quote && <small>回覆 {who(quote.created_by)} · {quote.body.slice(0,60)} <button type="button" onClick={()=>setQuote(null)}>取消引用</button></small>}
-                  <textarea id="inline-reply" aria-label="留言" placeholder="寫下你的留言…" value={reply} disabled={sending} onChange={e=>setReply(e.target.value)}/>
-                  <button disabled={sending||!reply.trim()}>{sending?"傳送中…":"送出留言"}</button></form>}
+                {k === "comment" && (
+                  <form
+                    className="formgrid"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (sending || !reply.trim()) return;
+                      setSending(true);
+                      try {
+                        if (
+                          await run(() =>
+                            write({
+                              kind: "comment",
+                              parent_id: id,
+                              title: reply.trim().slice(0, 120),
+                              body: reply.trim(),
+                              details: quote
+                                ? {
+                                    quote: quote.body.slice(0, 180),
+                                    replyTo: quote.id,
+                                  }
+                                : {},
+                            }),
+                          )
+                        ) {
+                          setReply("");
+                          setQuote(null);
+                        }
+                      } finally {
+                        setSending(false);
+                      }
+                    }}
+                  >
+                    {quote && (
+                      <small>
+                        回覆 {who(quote.created_by)} · {quote.body.slice(0, 60)}{" "}
+                        <button type="button" onClick={() => setQuote(null)}>
+                          取消引用
+                        </button>
+                      </small>
+                    )}
+                    <textarea
+                      id="inline-reply"
+                      aria-label="留言"
+                      placeholder="寫下你的留言…"
+                      value={reply}
+                      disabled={sending}
+                      onChange={(e) => setReply(e.target.value)}
+                    />
+                    <button disabled={sending || !reply.trim()}>
+                      {sending ? "傳送中…" : "送出留言"}
+                    </button>
+                  </form>
+                )}
                 <button
                   className="text-btn"
                   onClick={() =>
@@ -465,13 +581,14 @@ export default function Detail({ id }: { id: string }) {
                   }
                 >
                   <Plus size={16} />
-                  {k==="comment"?"附圖或進階留言":"新增"+labels[k]}
+                  {k === "comment" ? "附圖或進階留言" : "新增" + labels[k]}
                 </button>
               </Card>
             );
           })}
           {r.kind === "discussion" && (
-            <details className="panel"><summary>附加功能</summary>
+            <details className="panel">
+              <summary>附加功能</summary>
               <Card title="最終討論結論">
                 {conclude ? (
                   <form
@@ -507,19 +624,19 @@ export default function Detail({ id }: { id: string }) {
                     <button>儲存結論</button>
                   </form>
                 ) : (
-                  <details className="panel"><summary>附加功能</summary>
-                    <p>{r.details.conclusion || "尚未整理結論"}</p>
-                    <button onClick={() => open(true)}>整理結論</button>
-                  </details>
+                  <button onClick={() => open(true)}>整理結論</button>
                 )}
               </Card>
-              {!data.polls.some(p=>p.record_id===id) && <Voting row={r}/>}
+              {!data.polls.some((p) => p.record_id === id) && (
+                <Voting row={r} />
+              )}
             </details>
           )}
           {["discussion", "collection", "candidate", "event"].includes(
             r.kind,
           ) && (
-            <details className="panel"><summary>建立關聯項目</summary>
+            <details className="panel">
+              <summary>建立關聯項目</summary>
               <div className="chips">
                 {(r.kind === "discussion"
                   ? ["task", "event", "trip"]
@@ -635,23 +752,25 @@ export default function Detail({ id }: { id: string }) {
               刪除於 {stamp(r.deleted_at)} · {who(r.deleted_by)} · 保留 30 天
             </small>
           )}
-          {me.role === "admin" && r.deleted_at && Date.now() - Date.parse(r.deleted_at) >= 30 * 86400000 && (
-            <button
-              onClick={() => {
-                if (
-                  confirm(
-                    "永久刪除此項目與其子項目？這個操作無法在 App 中還原。",
+          {me.role === "admin" &&
+            r.deleted_at &&
+            Date.now() - Date.parse(r.deleted_at) >= 30 * 86400000 && (
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      "永久刪除此項目與其子項目？這個操作無法在 App 中還原。",
+                    )
                   )
-                )
-                  run(async () => {
-                    await rpc("purge_record", { rid: id });
-                    path("trash");
-                  });
-              }}
-            >
-              永久刪除
-            </button>
-          )}
+                    run(async () => {
+                      await rpc("purge_record", { rid: id });
+                      path("trash");
+                    });
+                }}
+              >
+                永久刪除
+              </button>
+            )}
           {owned &&
             (!r.deleted_at ? (
               <>

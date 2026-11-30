@@ -16,8 +16,19 @@ import { useHub } from "./context";
 import { labels, path, type Kind, type Entry } from "./types";
 import { stamp } from "./client";
 import { Photo } from "./media";
-import type {Member} from "./types";
-export function Avatar({member}:{member?:Member}) { return <span className="avatar member-avatar" title={member?.nickname} style={{background:member?.color}}><span>{member?.nickname.slice(0,1) || "家"}</span>{member?.avatar && <Photo name={member.avatar}/>}</span> }
+import type { Member } from "./types";
+export function Avatar({ member }: { member?: Member }) {
+  return (
+    <span
+      className="avatar member-avatar"
+      title={member?.nickname}
+      style={{ background: member?.color }}
+    >
+      <span>{member?.nickname.slice(0, 1) || "家"}</span>
+      {member?.avatar && <Photo name={member.avatar} />}
+    </span>
+  );
+}
 export const icons: Partial<Record<Kind, typeof Map>> = {
   discussion: MessageCircle,
   event: CalendarDays,
@@ -115,13 +126,19 @@ export function Rows({
       {rows.slice(0, count).map((r) => {
         const who = data.members.find((m) => m.id === r.created_by);
         return (
-          <button key={r.id} className={"row " + (r.completed_at ? "done" : "")} onClick={() => path("item/"+r.id)}>
-            <Avatar member={who}/><span className="row-body">
+          <button
+            key={r.id}
+            className={"row " + (r.completed_at ? "done" : "")}
+            onClick={() => path("item/" + r.id)}
+          >
+            <Avatar member={who} />
+            <span className="row-body">
               <strong>
                 {r.pinned && <Pin size={14} />} {r.title}
               </strong>
               <small>
-                建立者 {who?.nickname || "家人"} · {r.category || labels[r.kind]} ·{" "}
+                建立者 {who?.nickname || "家人"} ·{" "}
+                {r.category || labels[r.kind]} ·{" "}
                 {r.start_date?.replaceAll("-", "/") ||
                   who?.nickname ||
                   stamp(r.created_at).slice(0, 10)}

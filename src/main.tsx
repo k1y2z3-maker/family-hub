@@ -8,8 +8,8 @@ function App() {
   useEffect(() => {
     if (!matchMedia("(pointer:coarse)").matches) return;
     const prevent = (e: Event) => e.preventDefault();
-    document.addEventListener("gesturestart",prevent,{passive:false});
-    return () => document.removeEventListener("gesturestart",prevent);
+    document.addEventListener("gesturestart", prevent, { passive: false });
+    return () => document.removeEventListener("gesturestart", prevent);
   }, []);
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return;

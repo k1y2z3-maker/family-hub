@@ -54,9 +54,9 @@ export default function Workspace({
     [sync, status] = useState("讀取中"),
     [online, net] = useState(navigator.onLine),
     [themeTick, tick] = useState(0);
-  const memory = useRef<NonNullable<Awaited<ReturnType<typeof snapshot>>> | undefined>(
-    undefined,
-  );
+  const memory = useRef<
+    NonNullable<Awaited<ReturnType<typeof snapshot>>> | undefined
+  >(undefined);
   const channelState = useRef("連線中");
   const alive = useRef(true),
     sequence = useRef(0),
@@ -208,7 +208,12 @@ export default function Workspace({
       return false;
     }
   };
-  useEffect(()=>{ if(!err || !/^(此裝置已|備份已產生|私人草稿已同步|已複製)/.test(err))return; const timer=setTimeout(()=>message(""),3200); return ()=>clearTimeout(timer) },[err]);
+  useEffect(() => {
+    if (!err || !/^(此裝置已|備份已產生|私人草稿已同步|已複製)/.test(err))
+      return;
+    const timer = setTimeout(() => message(""), 3200);
+    return () => clearTimeout(timer);
+  }, [err]);
   const me = data?.members.find((m) => m.id === id);
   if (!data || !me)
     return (
@@ -257,7 +262,11 @@ export function HouseholdScreen({
   const nav = (r: string, label: string, Icon: typeof House) => (
     <button
       key={r}
-      className={page === r ? "active" : ""}
+      className={
+        page === r || (r === "tasks" && ["shopping", "lists"].includes(page))
+          ? "active"
+          : ""
+      }
       onClick={() => path(r)}
     >
       <Icon size={21} />

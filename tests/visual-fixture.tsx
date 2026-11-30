@@ -5,7 +5,7 @@ const ids = [
   "10000000-0000-4000-8000-000000000001",
   "10000000-0000-4000-8000-000000000002",
 ];
-export function markup() {
+export function fixture(route = "home") {
   const at = new Date().toISOString(),
     day = at.slice(0, 10);
   const members = ids.map((id, i) => ({
@@ -67,7 +67,7 @@ export function markup() {
     notices: [],
     images: [],
   };
-  return renderToStaticMarkup(
+  return (
     <HouseholdScreen
       data={data}
       me={members[0]}
@@ -76,9 +76,13 @@ export function markup() {
       reload={async () => {}}
       run={async () => false}
       logout={async () => {}}
-      route="home"
+      route={route === "discussion" ? "item/" + rows[0].id : route}
       err=""
       message={() => {}}
-    />,
+    />
   );
+}
+
+export function markup(route = "home") {
+  return renderToStaticMarkup(fixture(route));
 }

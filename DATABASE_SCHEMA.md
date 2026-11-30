@@ -21,3 +21,5 @@
 | 20261130004535 | cleanup |
 
 已查驗 18 張 public 表 RLS、匿名 records SELECT 與 write_record EXECUTE 均未授權。privileged RPC 在資料庫內再次檢查資格。fh_private 於 schema 層撤除一般存取，包含推播配送、同步版本、孤立圖片清理工作。私人認領資料只供管理用途。資料模型採單一家庭部署，一個 instance_id 對應一份家庭備份。
+
+1.1 新增 20261130054320_family_conversations：開放 task、shopping、event、trip 作為 comment 的父項，保留身分與父項存續檢查。移除四位名額與指派人數上限，繼續驗證成員識別。正式環境已套用。

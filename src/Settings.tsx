@@ -182,7 +182,9 @@ export default function Settings() {
           ))}
         </div>
         <button
-          onClick={() => save({ blocks, hidden: ["投票提醒"], shortcuts: quickDefault })}
+          onClick={() =>
+            save({ blocks, hidden: ["投票提醒"], shortcuts: quickDefault })
+          }
         >
           恢復預設首頁
         </button>

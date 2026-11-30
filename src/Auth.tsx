@@ -20,9 +20,7 @@ export default function Auth() {
     [identity, setIdentity] = useState(""),
     [error, setError] = useState(""),
     [attempt, retry] = useState(0),
-    [dark, setDark] = useState(
-      false,
-    ),
+    [dark, setDark] = useState(false),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     const { data } = sb.auth.onAuthStateChange((_event, s) => {

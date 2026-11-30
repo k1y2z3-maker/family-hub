@@ -62,11 +62,15 @@ export default function Editor({
     let alive = true;
     cached<{ form: Input; version: number; poll?: PollDraft }>(me.id, draftKey)
       .then((d) => {
-        if (alive && d?.form && (JSON.stringify(d.form) !== initial.current || d.poll)) {
+        if (
+          alive &&
+          d?.form &&
+          (JSON.stringify(d.form) !== initial.current || d.poll)
+        ) {
           set(d.form);
           setPoll(d.poll || null);
           version(d.version);
-          report("已載入草稿");
+          report("草稿");
         }
       })
       .catch(() => {})
@@ -78,12 +82,18 @@ export default function Editor({
     };
   }, []);
   useEffect(() => {
-    if (loaded && !saved.current && (JSON.stringify(f) !== initial.current || poll))
-      void cached(me.id, draftKey, {
-        form: f,
-        version: draftVersion,
-        poll,
-      }).catch(() => {});
+    if (loaded && !saved.current)
+      void cached(
+        me.id,
+        draftKey,
+        JSON.stringify(f) === initial.current && !poll
+          ? null
+          : {
+              form: f,
+              version: draftVersion,
+              poll,
+            },
+      ).catch(() => {});
   }, [f, loaded, draftVersion, poll]);
   const val = (k: keyof Input, v: unknown) => set((s) => ({ ...s, [k]: v })),
     detail = (k: string, v: string | string[]) =>
@@ -129,7 +139,10 @@ export default function Editor({
         select(files.slice(i + 1));
       }
       await cached(me.id, draftKey, null);
-      if(kind==="discussion") await checked(sb.from("drafts").delete().eq("owner", me.id).eq("key", draftKey));
+      if (kind === "discussion")
+        await checked(
+          sb.from("drafts").delete().eq("owner", me.id).eq("key", draftKey),
+        );
       await reload();
       close();
       path("item/" + (kind === "comment" ? f.parent_id : saved.current));
@@ -416,13 +429,11 @@ export default function Editor({
                     onClick={async () => {
                       try {
                         await checked(
-                          sb
-                            .from("drafts")
-                            .upsert({
-                              owner: me.id,
-                              key: draftKey,
-                              value: { form: f, version: draftVersion, poll },
-                            }),
+                          sb.from("drafts").upsert({
+                            owner: me.id,
+                            key: draftKey,
+                            value: { form: f, version: draftVersion, poll },
+                          }),
                         );
                         message("私人草稿已同步");
                       } catch (e) {
