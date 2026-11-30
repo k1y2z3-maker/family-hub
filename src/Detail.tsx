@@ -5,7 +5,7 @@ import { base, rpc, safeUrl, sb, stamp } from "./client";
 import { write, table } from "./data";
 import { live, labels, path, type Entry, type Kind } from "./types";
 import { fields } from "./fields";
-import { Card, Rows, Empty } from "./components";
+import { Avatar, Card, Rows, Empty } from "./components";
 import Voting from "./Poll";
 import { Photo } from "./media";
 function Rich({ s }: { s: string }) {
@@ -30,6 +30,9 @@ export default function Detail({ id }: { id: string }) {
     r = data.rows.find((x) => x.id === id),
     [revisions, history] = useState<any[] | null>(null),
     [readCount, count] = useState<number | null>(null),
+    [reply, setReply] = useState(""),
+    [sending,setSending]=useState(false),
+    [quote,setQuote]=useState<Entry | null>(null),
     [target, choose] = useState(""),
     [conclude, open] = useState(false),
     [date, pick] = useState(""),
@@ -65,9 +68,9 @@ export default function Detail({ id }: { id: string }) {
     writable = active.some((x) => x.id === id),
     childKinds: Partial<Record<Kind, Kind[]>> = {
       discussion: ["comment"],
-      task: ["item"],
+      task: ["comment","item"],shopping:["comment"],
       list: ["item"],
-      trip: [
+      trip: ["comment",
         "stop",
         "candidate",
         "transport",
@@ -76,7 +79,7 @@ export default function Detail({ id }: { id: string }) {
         "list",
         "shopping",
       ],
-      event: ["task", "list"],
+      event: ["comment","task", "list"],
     },
     from = (k: Kind) =>
       edit({
@@ -131,7 +134,7 @@ export default function Detail({ id }: { id: string }) {
         </small>
         <h1>{r.title}</h1>
         <small>
-          {who(r.created_by)} · {stamp(r.created_at)}
+          <Avatar member={data.members.find(m=>m.id===r.created_by)}/> 建立者 {who(r.created_by)} · {stamp(r.created_at)}
           {r.updated_at !== r.created_at
             ? " · 更新 " + stamp(r.updated_at)
             : ""}
@@ -217,7 +220,7 @@ export default function Detail({ id }: { id: string }) {
             <button
               onClick={() => action(r.completed_at ? "reopen" : "complete")}
             >
-              {r.completed_at ? "取消完成" : "標記完成"}
+              {r.completed_at ? "復原完成狀態" : r.kind==="shopping"?"已購買":"標記完成"}
             </button>
           )}
         </div>
@@ -237,52 +240,8 @@ export default function Detail({ id }: { id: string }) {
       ) : null}
       {writable && (
         <>
-          {r.kind === "discussion" && (
-            <>
-              <Card title="最終討論結論">
-                {conclude ? (
-                  <form
-                    className="formgrid"
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      const d = new FormData(e.currentTarget);
-                      if (
-                        await run(() =>
-                          rpc("write_record", {
-                            rid: id,
-                            expected: r.version,
-                            operation: "conclusion",
-                            payload: {
-                              conclusion: d.get("text"),
-                              status: d.get("status"),
-                            },
-                          }),
-                        )
-                      )
-                        open(false);
-                    }}
-                  >
-                    <textarea
-                      name="text"
-                      defaultValue={String(r.details.conclusion || "")}
-                    />
-                    <select name="status" defaultValue={r.status}>
-                      {["討論中", "待決定", "已決定", "已結案"].map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </select>
-                    <button>儲存結論</button>
-                  </form>
-                ) : (
-                  <>
-                    <p>{r.details.conclusion || "尚未整理結論"}</p>
-                    <button onClick={() => open(true)}>整理結論</button>
-                  </>
-                )}
-              </Card>
-              <Voting row={r} />
-            </>
-          )}
+          {r.kind==="discussion" && r.details.conclusion && <Card title="討論結論"><Rich s={String(r.details.conclusion)}/></Card>}
+          {r.kind==="discussion" && data.polls.some(p=>p.record_id===id) && <Voting row={r}/>}
           {r.kind === "event" && (
             <Card title="出席確認">
               <div className="chips">
@@ -381,10 +340,10 @@ export default function Detail({ id }: { id: string }) {
               >
                 {ch.length > 0 &&
                   (k === "comment" ? (
-                    ch.map((c) => (
+                    ch.sort((a,b)=>a.created_at.localeCompare(b.created_at)).map((c) => (
                       <div key={c.id} className="comment">
                         <small>
-                          {who(c.created_by)} · {stamp(c.created_at)}
+                          <Avatar member={data.members.find(m=>m.id===c.created_by)}/> {who(c.created_by)} · {stamp(c.created_at)}
                         </small>
                         {c.details.quote && (
                           <blockquote>{String(c.details.quote)}</blockquote>
@@ -399,22 +358,8 @@ export default function Detail({ id }: { id: string }) {
                         </div>
                         <div className="actions">
                           <button
-                            onClick={() =>
-                              edit({
-                                kind: "comment",
-                                seed: {
-                                  parent_id: id,
-                                  details: { quote: c.body, replyTo: c.id },
-                                  body: "@" + who(c.created_by) + " ",
-                                },
-                              })
-                            }
-                          >
-                            引用回覆
-                          </button>
-                          <button onClick={() => path("item/" + c.id)}>
-                            留言詳情
-                          </button>
+                            onClick={()=>{setQuote(c);document.getElementById("inline-reply")?.focus()}}>回覆</button>
+                          <details><summary aria-label="更多留言操作">⋯</summary><button onClick={()=>path("item/"+c.id)}>留言詳情</button></details>
                         </div>
                       </div>
                     ))
@@ -504,6 +449,10 @@ export default function Detail({ id }: { id: string }) {
                       )}
                     </>
                   ))}
+                {k==="comment" && <form className="formgrid" onSubmit={async e=>{e.preventDefault();if(sending||!reply.trim())return;setSending(true);try{if(await run(()=>write({kind:"comment",parent_id:id,title:reply.trim().slice(0,120),body:reply.trim(),details:quote?{quote:quote.body.slice(0,180),replyTo:quote.id}:{}}))){setReply("");setQuote(null)}}finally{setSending(false)}}}>
+                  {quote && <small>回覆 {who(quote.created_by)} · {quote.body.slice(0,60)} <button type="button" onClick={()=>setQuote(null)}>取消引用</button></small>}
+                  <textarea id="inline-reply" aria-label="留言" placeholder="寫下你的留言…" value={reply} disabled={sending} onChange={e=>setReply(e.target.value)}/>
+                  <button disabled={sending||!reply.trim()}>{sending?"傳送中…":"送出留言"}</button></form>}
                 <button
                   className="text-btn"
                   onClick={() =>
@@ -514,15 +463,61 @@ export default function Detail({ id }: { id: string }) {
                   }
                 >
                   <Plus size={16} />
-                  新增{labels[k]}
+                  {k==="comment"?"附圖或進階留言":"新增"+labels[k]}
                 </button>
               </Card>
             );
           })}
+          {r.kind === "discussion" && (
+            <details className="panel"><summary>附加功能</summary>
+              <Card title="最終討論結論">
+                {conclude ? (
+                  <form
+                    className="formgrid"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const d = new FormData(e.currentTarget);
+                      if (
+                        await run(() =>
+                          rpc("write_record", {
+                            rid: id,
+                            expected: r.version,
+                            operation: "conclusion",
+                            payload: {
+                              conclusion: d.get("text"),
+                              status: d.get("status"),
+                            },
+                          }),
+                        )
+                      )
+                        open(false);
+                    }}
+                  >
+                    <textarea
+                      name="text"
+                      defaultValue={String(r.details.conclusion || "")}
+                    />
+                    <select name="status" defaultValue={r.status}>
+                      {["討論中", "待決定", "已決定", "已結案"].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                    <button>儲存結論</button>
+                  </form>
+                ) : (
+                  <details className="panel"><summary>附加功能</summary>
+                    <p>{r.details.conclusion || "尚未整理結論"}</p>
+                    <button onClick={() => open(true)}>整理結論</button>
+                  </details>
+                )}
+              </Card>
+              {!data.polls.some(p=>p.record_id===id) && <Voting row={r}/>}
+            </details>
+          )}
           {["discussion", "collection", "candidate", "event"].includes(
             r.kind,
           ) && (
-            <Card title="建立關聯項目">
+            <details className="panel"><summary>建立關聯項目</summary>
               <div className="chips">
                 {(r.kind === "discussion"
                   ? ["task", "event", "trip"]
@@ -561,7 +556,7 @@ export default function Detail({ id }: { id: string }) {
                   </button>
                 </div>
               )}
-            </Card>
+            </details>
           )}
         </>
       )}

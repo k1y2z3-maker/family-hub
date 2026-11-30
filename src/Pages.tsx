@@ -57,7 +57,7 @@ export default function Pages({ route, embedded=false }: { route: string; embedd
   }
   if (page === "home") return <Dashboard />;
   if (page === "calendar") return <Calendar />;
-  if (page === "item") return <Detail id={id} />;
+  if (page === "item") return <Detail key={id} id={id} />;
   if (page === "settings") return <Settings />;
   if (page === "admin")
     return me.role === "admin" ? <Admin /> : <Empty>此頁需要管理員權限</Empty>;
