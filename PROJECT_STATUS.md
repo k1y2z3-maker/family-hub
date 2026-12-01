@@ -15,3 +15,11 @@
 1.1.1 完成第二階段介面調整。Build、九組隔離回歸及 48 組 Chromium 尺寸／主題／字級組合通過。本版無 Migration。
 
 1.1.2 完成第三階段首頁、家庭公布欄及討論閱讀更新。公告沿用原討論 id、分類、留言、已讀與置頂，選填截止日儲存在 details.announcementUntil（台北日期，含當日）。本版無 Migration。既有排序及隱藏設定按原值讀取。
+
+## 2026/12/01 維護交接
+
+正式應用為 1.1.2，程式提交 `21249c6` 已推送到 [family-hub/main](https://github.com/k1y2z3-maker/family-hub/tree/main)。[正式網站](https://k1y2z3-maker.github.io/family-hub/) 由 [Pages workflow](.github/workflows/pages.yml) 部署。檔案索引見 [README](README.md)。
+
+- 待處理的介面回饋：啟動時短暫讀取畫面容易被誤認為錯誤；公布欄希望隱藏已讀文字，維持公告內容展開。兩項均保留待後續修改。
+- 待實機驗收：iPhone 主畫面頂部清晰度、登入持久性、推播，以及雙授權帳號跨裝置同步。
+- 推播發送與排程已有程式；正式環境憑證、排程啟用及送達狀態待核對。操作見 [NEXT_STEPS](NEXT_STEPS.md)，歷次測試見 [TEST_REPORT](TEST_REPORT.md)。

@@ -3,6 +3,23 @@ Private family collaboration and lifestyle PWA
 
 四位家庭成員使用 Google 帳號登入，共同整理討論結論、行程、待辦與採買。前端使用繁體中文，日期以台北時區呈現。Google 身分、家庭白名單及資料庫政策共同控制資料存取。
 
+## 維護入口
+
+正式版本 **1.1.2**，發布程式提交 `21249c6`，部署分支 `main`。[GitHub Repository](https://github.com/k1y2z3-maker/family-hub) · [正式 App](https://k1y2z3-maker.github.io/family-hub/)
+
+| 修改位置 | 主要檔案 |
+| --- | --- |
+| 首頁、家庭公布欄、最近動態 | [Dashboard.tsx](src/Dashboard.tsx)，個人排序及顯示設定見 [Settings.tsx](src/Settings.tsx) |
+| 討論列表、待辦與待購清單 | [Pages.tsx](src/Pages.tsx)，共用列表列元件見 [components.tsx](src/components.tsx) |
+| 討論正文、留言、公告轉換及待辦詳情 | [Detail.tsx](src/Detail.tsx)，新增與編輯見 [Editor.tsx](src/Editor.tsx) |
+| 家庭行事曆 | [Calendar.tsx](src/Calendar.tsx)、[日期與重複規則](src/calendarLogic.ts) |
+| 雙主題、大字、手機安全區 | [style.css](src/style.css)，登入頁與登入後外框分別在 [Auth.tsx](src/Auth.tsx)、[Workspace.tsx](src/Workspace.tsx) |
+| PWA 啟動、更新、快取 | [index.html](index.html)、[main.tsx](src/main.tsx)、[Manifest](public/app.webmanifest)、[Worker 來源](scripts/worker.js)、[建置腳本](scripts/sw.mjs) |
+| 手機推播 | [訂閱與偏好](src/Settings.tsx)、[登出清理](src/Auth.tsx)、[接收與點擊通知](scripts/worker.js)、[伺服器發送](supabase/functions/family-notify/index.ts) |
+| 資料、同步與權限 | [資料存取](src/data.ts)、[同步及畫面狀態](src/Workspace.tsx)、[版本化 SQL](supabase/migrations) |
+
+接手時先讀取遠端最新 `main`，再查下方狀態文件。修改後執行 `npm test`、`npm run build`，提交並推送；在 [Actions](https://github.com/k1y2z3-maker/family-hub/actions/workflows/pages.yml) 核對該提交的 build、deploy，最後檢查正式網址。家庭備份與私人憑證留在私人儲存位置。
+
 ## 本機開發
 
 使用 Node 22.18 以上或 Node 24，在專案根目錄執行：
