@@ -188,7 +188,7 @@ export default function Workspace({
           : s === "CHANNEL_ERROR" || s === "TIMED_OUT"
             ? "中斷"
             : "連線中";
-      if (s === "SUBSCRIBED" && memory.current) schedule();
+      if (s === "SUBSCRIBED") schedule();
       if (s === "CHANNEL_ERROR" || s === "TIMED_OUT")
         status("即時連線中斷，定期更新");
     });
