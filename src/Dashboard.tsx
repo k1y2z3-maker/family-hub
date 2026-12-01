@@ -438,15 +438,13 @@ export default function Dashboard() {
               timeZone: "Asia/Taipei",
             }).format(new Date())}
           </small>
-          <h1>
-            {data.home.name === "Family Hub" ? "我們的家" : data.home.name}
-          </h1>
           <p className="welcome">
             <Avatar member={me} />
             {me.nickname}，歡迎回家。
           </p>
         </div>
       </section>
+      {boardFirst && sections["重要公告"]}
       <div className="quickbar">
         {((data.prefs.shortcuts || quickDefault) as Kind[]).map((k) => (
           <button
@@ -490,7 +488,6 @@ export default function Dashboard() {
           </button>
         ))}
       </div>
-      {boardFirst && sections["重要公告"]}
       <div className="section-label">
         <h2>家庭近況</h2>
         <button className="text-btn" onClick={() => path("settings")}>

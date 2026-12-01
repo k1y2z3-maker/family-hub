@@ -64,6 +64,13 @@ export default function Workspace({
   revokeRef.current = revoke;
   const reload = useCallback(async () => {
     const n = ++sequence.current;
+    if (navigator.onLine && !memory.current) {
+      const saved = await cached<Snapshot>(id, "snapshot").catch(() => undefined);
+      if (alive.current && n === sequence.current && saved?.members.some(m => m.id === id)) {
+        set(existing => existing || saved);
+        status("正在同步最新資料");
+      }
+    }
     if (!navigator.onLine) {
       const d = await cached<Snapshot>(id, "snapshot");
       if (alive.current && n === sequence.current) {
@@ -80,7 +87,7 @@ export default function Workspace({
       memory.current?.versions,
     );
     if (!fresh) {
-      if (alive.current) {
+      if (alive.current && n === sequence.current) {
         alive.current = false;
         set(undefined);
         await revokeRef.current();
