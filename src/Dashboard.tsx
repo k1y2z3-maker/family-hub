@@ -503,7 +503,7 @@ export default function Dashboard() {
               sections[s],
           )
           .map((s) => (
-            <div key={s} className={["重要公告", "最近家庭動態"].includes(s) ? "dashboard-wide" : "dashboard-compact"}>{sections[s]}</div>
+            <div key={s} data-home-block={s} className={["重要公告", "最近家庭動態"].includes(s) ? "dashboard-wide" : "dashboard-compact"}>{sections[s]}</div>
           ))}
       </div>
     </>
