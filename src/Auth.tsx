@@ -13,6 +13,7 @@ import { base, login, rpc, sb } from "./client";
 import { cached, purge } from "./cache";
 import { readable } from "./context";
 import Workspace from "./Workspace";
+import { Startup } from "./Startup";
 const authKey = "family-hub-last-user";
 export default function Auth() {
   const [session, setSession] = useState<Session | null>(null),
@@ -20,7 +21,7 @@ export default function Auth() {
     [identity, setIdentity] = useState(""),
     [error, setError] = useState(""),
     [attempt, retry] = useState(0),
-    [dark, setDark] = useState(false),
+    [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark"),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     const { data } = sb.auth.onAuthStateChange((_event, s) => {
@@ -102,6 +103,7 @@ export default function Auth() {
   }
   function theme(v: boolean) {
     setDark(v);
+    try { localStorage.setItem("fh-theme", v ? "dark" : "light"); } catch {}
     document.documentElement.dataset.theme = v ? "dark" : "light";
   }
   useEffect(() => {
@@ -120,6 +122,7 @@ export default function Auth() {
         }}
       />
     );
+  if (!error && (!ready || id)) return <Startup />;
   return (
     <div className="gate">
       <div className="status-safe-spacer" aria-hidden="true" />
