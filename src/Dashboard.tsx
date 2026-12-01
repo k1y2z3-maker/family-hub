@@ -302,9 +302,8 @@ export default function Dashboard() {
                   {r.pinned && <Pin size={14} />} {r.title}
                 </strong>
                 <span className="board-summary">{r.body}</span>
-                <small>
-                  {author?.nickname} · {stamp(r.created_at)} ·{" "}
-                  {unread(r) ? "未讀" : "已讀"}
+                <small className="board-meta">
+                  {author?.nickname} · {new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric" }).format(new Date(r.created_at))}
                 </small>
               </span>
               <ChevronRight size={16} />
