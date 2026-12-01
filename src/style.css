@@ -1626,3 +1626,9 @@ html[data-theme="dark"] .bulletin {
 }
 @media (max-width: 340px) { .dashboard-grid { grid-template-columns: 1fr; } }
 html.large .dashboard-grid { grid-template-columns: 1fr; }
+
+/* V1.1.5: shorter welcome banner */
+.hero { min-height: clamp(6rem, 12vw, 10rem); }
+.hero > div { padding-block: .75rem; }
+.hero .welcome { margin: .35rem 0 0; }
+@media (max-width: 760px) { .hero { min-height: 6rem; } .hero > div { padding: .65rem 1rem; } }
