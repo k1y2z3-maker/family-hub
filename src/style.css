@@ -1632,3 +1632,9 @@ html.large .dashboard-grid { grid-template-columns: 1fr; }
 .hero > div { padding-block: .75rem; }
 .hero .welcome { margin: .35rem 0 0; }
 @media (max-width: 760px) { .hero { min-height: 6rem; } .hero > div { padding: .65rem 1rem; } }
+
+/* V1.1.6: mobile navigation matches primary action */
+.bottom { background: var(--brand); border-top-color: var(--brand); }
+.bottom button { color: var(--button-text); }
+.bottom button.active { color: var(--button-text); background: color-mix(in srgb, var(--button-text) 20%, transparent); }
+.bottom button:focus-visible { outline-color: var(--button-text); outline-offset: -3px; }
