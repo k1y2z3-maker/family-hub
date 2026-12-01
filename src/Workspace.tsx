@@ -13,7 +13,6 @@ import {
   Search,
   LogOut,
   X,
-  LoaderCircle,
 } from "lucide-react";
 import { base, rpc, sb } from "./client";
 import { snapshot, offlineCopy } from "./data";
@@ -21,6 +20,7 @@ import { cached } from "./cache";
 import { HubContext, readable, type EditorSeed, type Hub } from "./context";
 import { path, type Snapshot, type Kind, labels } from "./types";
 import Editor from "./Editor";
+import { Startup } from "./Startup";
 import Pages from "./Pages";
 import { Photo } from "./media";
 export const quickKinds: Kind[] = [
@@ -67,7 +67,9 @@ export default function Workspace({
     if (!navigator.onLine) {
       const d = await cached<Snapshot>(id, "snapshot");
       if (alive.current && n === sequence.current) {
+        if (!d) throw Error("目前離線，且沒有可用的家庭資料。");
         set(d);
+        message("");
         status("離線閱讀");
       }
       return;
@@ -88,6 +90,7 @@ export default function Workspace({
     if (alive.current && n === sequence.current) {
       memory.current = fresh;
       set(fresh.data);
+      message("");
       await cached(id, "snapshot", offlineCopy(fresh.data)).catch(() => {});
       status("資料已同步 · 即時" + channelState.current);
     }
@@ -188,13 +191,15 @@ export default function Workspace({
     };
   }, [page, id, reload]);
   useEffect(() => {
-    const pref = data?.prefs.theme || "light";
+    if (!data) return;
+    const pref = data.prefs.theme || "light";
     document.documentElement.dataset.theme =
       pref === "system"
         ? matchMedia("(prefers-color-scheme:dark)").matches
           ? "dark"
           : "light"
         : pref;
+    try { localStorage.setItem("fh-theme", document.documentElement.dataset.theme || "light"); } catch {}
     document.documentElement.classList.toggle("large", !!data?.prefs.large);
   }, [data?.prefs, themeTick]);
   const run = async (fn: () => Promise<unknown>) => {
@@ -216,19 +221,7 @@ export default function Workspace({
   }, [err]);
   const me = data?.members.find((m) => m.id === id);
   if (!data || !me)
-    return (
-      <main className="loading">
-        <LoaderCircle />
-        <h1>開啟家庭空間</h1>
-        <p>{err || sync}</p>
-        <button onClick={() => reload().catch((e) => message(readable(e)))}>
-          重新整理
-        </button>
-        <button onClick={() => logout().catch((e) => message(readable(e)))}>
-          登出
-        </button>
-      </main>
-    );
+    return <Startup error={err} retry={() => { message(""); reload().catch((e) => message(readable(e))); }} />;
   return (
     <HouseholdScreen
       data={data}
