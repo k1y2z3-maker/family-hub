@@ -1638,3 +1638,12 @@ html.large .dashboard-grid { grid-template-columns: 1fr; }
 .bottom button { color: var(--button-text); }
 .bottom button.active { color: var(--button-text); background: color-mix(in srgb, var(--button-text) 20%, transparent); }
 .bottom button:focus-visible { outline-color: var(--button-text); outline-offset: -3px; }
+
+/* V1.1.7: softer navigation, consistent icon contrast */
+html { --nav-bg: #9d6a4d; --nav-ink: #ffffff; --nav-active: #815238; }
+html[data-theme="dark"] { --nav-bg: #253b58; --nav-ink: #edf3ff; --nav-active: #172a44; }
+.bottom { background: var(--nav-bg); border-top-color: var(--nav-bg); }
+.bottom button, .bottom button.active { color: var(--nav-ink); }
+.bottom button svg { color: inherit; stroke: currentColor; }
+.bottom button.active { background: var(--nav-active); }
+.bottom button:focus-visible { outline-color: var(--nav-ink); }
