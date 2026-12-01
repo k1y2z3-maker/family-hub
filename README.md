@@ -5,7 +5,7 @@ Private family collaboration and lifestyle PWA
 
 ## 維護入口
 
-正式版本 **1.1.2**，發布程式提交 `21249c6`，部署分支 `main`。[GitHub Repository](https://github.com/k1y2z3-maker/family-hub) · [正式 App](https://k1y2z3-maker.github.io/family-hub/)
+目前 main 版本以 package.json 為準，正式部署以 Pages Actions 成功紀錄為準，部署分支 `main`。[GitHub Repository](https://github.com/k1y2z3-maker/family-hub) · [正式 App](https://k1y2z3-maker.github.io/family-hub/)
 
 | 修改位置 | 主要檔案 |
 | --- | --- |

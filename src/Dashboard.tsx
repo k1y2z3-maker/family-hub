@@ -254,7 +254,7 @@ export default function Dashboard() {
     最新討論: (
       <Card icon={<MessageCircle size={18} />} title="最新家庭討論" to="forum">
         {ordinaryDiscussions.length ? (
-          <Rows rows={ordinaryDiscussions.slice(0, 4)} />
+          <Rows rows={ordinaryDiscussions.slice(0, 3)} />
         ) : (
           <Empty
             action={
@@ -314,7 +314,7 @@ export default function Dashboard() {
     ),
     家庭待辦: (
       <Card icon={<ListChecks size={18} />} title="家庭待辦" to="tasks">
-        <Rows rows={tasks.slice(0, 4)} check />
+        <Rows rows={tasks.slice(0, 3)} check />
       </Card>
     ),
     我的待辦: tasks.some((r) => r.details.assignees?.includes(me.id)) && (
@@ -506,7 +506,7 @@ export default function Dashboard() {
               sections[s],
           )
           .map((s) => (
-            <div key={s}>{sections[s]}</div>
+            <div key={s} className={["重要公告", "最近家庭動態"].includes(s) ? "dashboard-wide" : "dashboard-compact"}>{sections[s]}</div>
           ))}
       </div>
     </>
