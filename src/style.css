@@ -1647,3 +1647,13 @@ html[data-theme="dark"] { --nav-bg: #253b58; --nav-ink: #edf3ff; --nav-active: #
 .bottom button svg { color: inherit; stroke: currentColor; }
 .bottom button.active { background: var(--nav-active); }
 .bottom button:focus-visible { outline-color: var(--nav-ink); }
+
+/* V1.1.8: semantic home card tints, independent of user ordering */
+.dashboard-grid [data-home-block="近期活動"] > .panel { background: #dce5e8; border-color: #b8cbd1; }
+.dashboard-grid [data-home-block="家庭待辦"] > .panel { background: #efdfc6; border-color: #d6bc98; }
+.dashboard-grid [data-home-block="最新討論"] > .panel { background: #e8dfe8; border-color: #cdbbce; }
+.dashboard-grid [data-home-block="採買摘要"] > .panel { background: #dce4d5; border-color: #bccbb3; }
+html[data-theme="dark"] .dashboard-grid [data-home-block="近期活動"] > .panel { background: #1c3048; border-color: #38516e; }
+html[data-theme="dark"] .dashboard-grid [data-home-block="家庭待辦"] > .panel { background: #352d29; border-color: #59473b; }
+html[data-theme="dark"] .dashboard-grid [data-home-block="最新討論"] > .panel { background: #302a40; border-color: #514461; }
+html[data-theme="dark"] .dashboard-grid [data-home-block="採買摘要"] > .panel { background: #203b36; border-color: #36594e; }
