@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Plus, Search } from "lucide-react";
 import { useHub } from "./context";
-import { today, rpc, sb, stamp } from "./client";
+import { base, today, rpc, sb, stamp } from "./client";
 import { checked, write } from "./data";
 import { live, labels, path, type Kind, type Entry } from "./types";
 import { Avatar, Heading, Rows, Card, Empty } from "./components";
@@ -149,7 +149,11 @@ export default function Pages({
         <Heading title="關於 Family Hub" />
         <Card title="Family Hub">
           <p>私人家庭論壇與生活協作空間</p>
-          <small>版本 1.1.2 · Asia/Taipei</small>
+          <small>版本 1.1.11 · Asia/Taipei</small>
+          <nav className="policy-links" aria-label="服務政策">
+            <a href={base + "privacy.html"}>隱私權政策</a>
+            <a href={base + "terms.html"}>服務條款</a>
+          </nav>
         </Card>
       </>
     );

@@ -43,3 +43,7 @@ Pages 選擇 GitHub Actions。main 的推送會觸發安裝、測試、建置與
 ## 接續開發
 
 先看 [目前狀態](PROJECT_STATUS.md)、[接續清單](NEXT_STEPS.md) 與 [測試結果](TEST_REPORT.md)。原始需求在 [產品規格](PRODUCT_SPEC.md)。首頁桌面與手機截圖位於 [介面預覽](docs/home-preview.jpg)，展示資料均為虛構。
+
+## 公開政策
+
+[隱私權政策](https://k1y2z3-maker.github.io/family-hub/privacy.html) · [服務條款](https://k1y2z3-maker.github.io/family-hub/terms.html)。靜態頁面不初始化 Auth、資料庫或家庭資料；登入頁及關於頁提供入口。Google Cloud 品牌發布及網域驗證由 Owner 操作。

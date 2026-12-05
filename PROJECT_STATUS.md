@@ -55,3 +55,7 @@
 ## 1.1.10
 
 暖色主背景淡化，待部署及實機驗收。
+
+## 1.1.11 · 2026/12/05
+
+Google OAuth 正式發布準備：公開政策頁面及入口。Google Cloud Audience 仍為 Testing（Owner 截圖），品牌、Scopes、發布由 Owner 確認；本版無 Migration 或 Auth 設定異動。待 CI、公開網址及實機驗收。

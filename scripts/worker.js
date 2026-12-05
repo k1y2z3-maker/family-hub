@@ -25,7 +25,7 @@ self.addEventListener("fetch", (e) => {
         caches
           .open(cacheName)
           .then((c) =>
-            c.match(new URL("index.html", self.registration.scope).href),
+            c.match(assets.includes(r.url) ? r.url : new URL("index.html", self.registration.scope).href),
           ),
       ),
     );
