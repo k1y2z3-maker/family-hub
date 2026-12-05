@@ -1662,3 +1662,14 @@ html[data-theme="dark"] .dashboard-grid [data-home-block="採買摘要"] > .pane
 .policy-links { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; font-size:.85rem; }
 .policy-links a { text-decoration:underline; text-underline-offset:3px; padding:.35rem 0; }
 .gate > footer { flex-wrap:wrap; }
+
+/* V1.1.12: accessible quick management beside detail actions */
+.article .detail-more { position:relative; margin-left:auto; }
+.article .detail-more > summary { display:flex; align-items:center; justify-content:center; list-style:none; width:44px; min-height:44px; padding:0; margin:0; border-radius:.65rem; }
+.article .detail-more > summary::-webkit-details-marker { display:none; }
+.article .detail-more[open] > summary { background:var(--soft); }
+.article .detail-more-menu { position:absolute; right:0; top:100%; z-index:8; display:grid; gap:.15rem; width:9rem; padding:.35rem; background:var(--panel); border:1px solid var(--edge); border-radius:.75rem; box-shadow:0 8px 24px #0002; }
+.article .actions .detail-more-menu button { justify-content:flex-start; width:100%; text-align:left; padding:.5rem .65rem; gap:.55rem; }
+.article .actions .detail-more-menu button:hover { background:var(--soft); }
+.article .actions .detail-more-menu .detail-delete { color:#a12d36; }
+html[data-theme="dark"] .article .actions .detail-more-menu .detail-delete { color:#ffabb3; }
