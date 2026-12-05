@@ -211,7 +211,11 @@ export default function Auth() {
         </section>
       </main>
       <footer>
-        Family Hub <span>家庭專用 · 繁體中文</span>
+        <span>Family Hub · 家庭專用 · 繁體中文</span>
+        <nav className="policy-links" aria-label="服務政策">
+          <a href={base + "privacy.html"}>隱私權政策</a>
+          <a href={base + "terms.html"}>服務條款</a>
+        </nav>
       </footer>
     </div>
   );
