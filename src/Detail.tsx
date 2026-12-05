@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Bookmark, Edit3, Link2, Plus, Share2 } from "lucide-react";
+import { Archive, ArrowLeft, Bookmark, Edit3, Ellipsis, Link2, Plus, Share2, Trash2 } from "lucide-react";
 import { useHub } from "./context";
 import { base, rpc, safeUrl, sb, stamp } from "./client";
 import { write, table } from "./data";
@@ -270,6 +270,29 @@ export default function Detail({ id }: { id: string }) {
                   ? "已購買"
                   : "標記完成"}
             </button>
+          )}
+          {owned && !r.deleted_at && (
+            <details className="detail-more">
+              <summary aria-label="更多項目操作" title="更多項目操作">
+                <Ellipsis size={22} aria-hidden="true" />
+              </summary>
+              <div className="detail-more-menu">
+                <button type="button" onClick={(e) => {
+                  const menu = e.currentTarget.closest("details");
+                  if (menu) menu.open = false;
+                  void action(r.archived_at ? "unarchive" : "archive");
+                }}>
+                  <Archive size={17} />{r.archived_at ? "取消封存" : "封存"}
+                </button>
+                <button type="button" className="detail-delete" onClick={(e) => {
+                  const menu = e.currentTarget.closest("details");
+                  if (menu) menu.open = false;
+                  if (confirm("移到最近刪除？30 天內可還原。")) void action("delete");
+                }}>
+                  <Trash2 size={17} />刪除
+                </button>
+              </div>
+            </details>
           )}
         </div>
         {r.kind === "discussion" &&

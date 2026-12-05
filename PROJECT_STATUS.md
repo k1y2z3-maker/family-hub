@@ -59,3 +59,7 @@
 ## 1.1.11 · 2026/12/05
 
 Google OAuth 正式發布準備：公開政策頁面及入口。Google Cloud Audience 仍為 Testing（Owner 截圖），品牌、Scopes、發布由 Owner 確認；本版無 Migration 或 Auth 設定異動。待 CI、公開網址及實機驗收。
+
+## 1.1.12 · 2026/12/05
+
+Owner 已確認 Google OAuth 正式發布、基本身分 Scopes 及無痕登入成功；1.1.11 Pages workflow 47476691480 成功。本版新增詳情操作選單，沿用現有封存／刪除權限與確認，待 CI、部署及實機驗收。
