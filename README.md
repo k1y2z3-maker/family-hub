@@ -47,3 +47,5 @@ Pages 選擇 GitHub Actions。main 的推送會觸發安裝、測試、建置與
 ## 公開政策
 
 [隱私權政策](https://k1y2z3-maker.github.io/family-hub/privacy.html) · [服務條款](https://k1y2z3-maker.github.io/family-hub/terms.html)。靜態頁面不初始化 Auth、資料庫或家庭資料；登入頁及關於頁提供入口。Google Cloud 品牌發布及網域驗證由 Owner 操作。
+
+詳情頁的三點選單提供封存及刪除快捷操作，沿用既有項目權限及最近刪除機制。
