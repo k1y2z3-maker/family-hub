@@ -1731,12 +1731,15 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e9dcd7; }
    Retain safe-area protection, touch targets, natural height and large-text layout. */
 @media (max-width:760px) {
   html:not(.large) .content.home-content > .status-safe-spacer {
-    height:calc(env(safe-area-inset-top, 0px) + 32px);
+    height:calc(env(safe-area-inset-top, 0px) + 12px);
     background:var(--bg);
     pointer-events:none;
   }
   html:not(.large) .home-content > .top {
     height:auto; min-height:48px; padding-block:2px 4px; margin-bottom:.5rem;
+    position:relative; isolation:isolate; background:var(--bg);
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    -webkit-transform:translateZ(0); transform:translateZ(0);
   }
   html:not(.large) .home-content > .top .primary { min-height:44px; padding-block:.4rem; }
   html:not(.large) .home-content > .top .icon { min-width:44px; min-height:44px; }
@@ -1760,4 +1763,10 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e9dcd7; }
   html:not(.large) .home-content .dashboard-compact .row { padding-block:.15rem; min-height:44px; }
   html:not(.large) .home-content .dashboard-compact .row-body small { margin-top:.1rem; }
   html:not(.large) .home-content .home-progress { gap:.1rem; margin-top:.1rem; }
+}
+
+/* V1.1.18: separate status-area and toolbar painting on mobile home. */
+@media (max-width:760px) {
+  html:not(.large) .home-content > .top > .actions { position:relative; isolation:isolate; }
+  html:not(.large) .home-content > .top > .actions > button { -webkit-backface-visibility:hidden; backface-visibility:hidden; }
 }
