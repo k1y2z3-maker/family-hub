@@ -1692,3 +1692,37 @@ html[data-theme="dark"] [data-home-block="採買摘要"] { --metric-color:#a4d9b
 .startup-runner { color:var(--brand); animation: sprint-ready .65s ease-in-out infinite alternate; }
 @keyframes sprint-ready { from { transform:translateX(-3px); } to { transform:translateX(3px); } }
 @media(prefers-reduced-motion:reduce) { .startup-runner { animation:none; } }
+
+/* V1.1.14: restrained warm palette; dark theme retained. */
+html:not([data-theme="dark"]) {
+  --bg:#faf9f6; --panel:#fffdf9; --soft:#f0ebe4;
+  --ink:#383631; --muted:#6c655e; --edge:#e2ddd5;
+  --brand:#82634f; --button-text:#ffffff;
+  --nav-bg:#82634f; --nav-active:#664b3c;
+  --shadow:0 2px 8px #493b2f08;
+  --blue:#dce9ef; --gold:#f3ece1;
+}
+html:not([data-theme="dark"]) .bulletin { background:#f3ece1; border-color:#e6dccd; }
+html:not([data-theme="dark"]) .dashboard-grid [data-home-block="近期活動"] > .panel { background:#eff5f8; border-color:#dce6ec; }
+html:not([data-theme="dark"]) .dashboard-grid [data-home-block="家庭待辦"] > .panel { background:#faf0ed; border-color:#ecddd7; }
+html:not([data-theme="dark"]) .dashboard-grid [data-home-block="最新討論"] > .panel { background:#f4f0f8; border-color:#e5ddeb; }
+html:not([data-theme="dark"]) .dashboard-grid [data-home-block="採買摘要"] > .panel { background:#eff5ee; border-color:#dce8da; }
+html:not([data-theme="dark"]) [data-home-block="近期活動"] { --metric-color:#426b87; }
+html:not([data-theme="dark"]) [data-home-block="家庭待辦"] { --metric-color:#96584c; }
+html:not([data-theme="dark"]) [data-home-block="最新討論"] { --metric-color:#765d8e; }
+html:not([data-theme="dark"]) [data-home-block="採買摘要"] { --metric-color:#47715c; }
+html:not([data-theme="dark"]) .dashboard-grid .panel > header h2 svg { color:var(--metric-color,var(--brand)); }
+html:not([data-theme="dark"]) .quickbar button { background:#fffdf9; border-color:#e2ddd5; }
+.home-progress progress { appearance:none; -webkit-appearance:none; background:var(--soft); }
+.home-progress progress::-webkit-progress-bar { background:var(--soft); border-radius:1rem; }
+.home-progress progress::-webkit-progress-value { background:var(--metric-color); border-radius:1rem; }
+.home-progress progress::-moz-progress-bar { background:var(--metric-color); border-radius:1rem; }
+html:not([data-theme="dark"]) .home-progress { --soft:#e9dcd7; }
+.quickbar:empty { display:none; }
+@media(max-width:760px) {
+  .dashboard-grid > .dashboard-compact > .panel { padding:.55rem; margin:0; }
+  .dashboard-grid .dashboard-compact .panel > header { margin-bottom:.2rem; }
+  .dashboard-grid .dashboard-compact .home-metric { margin-bottom:.25rem; }
+  .dashboard-grid .dashboard-compact .row { padding-block:.35rem; min-height:44px; }
+  .quickbar { margin:.65rem 0 .9rem; }
+}
