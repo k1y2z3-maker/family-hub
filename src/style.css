@@ -1673,3 +1673,22 @@ html[data-theme="dark"] .dashboard-grid [data-home-block="採買摘要"] > .pane
 .article .actions .detail-more-menu button:hover { background:var(--soft); }
 .article .actions .detail-more-menu .detail-delete { color:#a12d36; }
 html[data-theme="dark"] .article .actions .detail-more-menu .detail-delete { color:#ffabb3; }
+
+/* V1.1.13: compact dashboard metrics and sprint startup */
+.home-metric { display:flex; align-items:baseline; gap:.4rem; margin:0 0 .35rem; font-variant-numeric:tabular-nums; }
+.home-metric b { font-size:1.65rem; line-height:1.15; color:var(--metric-color,var(--ink)); }
+.home-metric small { font-size:.76rem; }
+[data-home-block="近期活動"] { --metric-color:#456484; }
+[data-home-block="家庭待辦"] { --metric-color:#94584f; }
+[data-home-block="最新討論"] { --metric-color:#795578; }
+[data-home-block="採買摘要"] { --metric-color:#47715c; }
+html[data-theme="dark"] [data-home-block="近期活動"] { --metric-color:#a9c9f0; }
+html[data-theme="dark"] [data-home-block="家庭待辦"] { --metric-color:#efb6b6; }
+html[data-theme="dark"] [data-home-block="最新討論"] { --metric-color:#d8b9ef; }
+html[data-theme="dark"] [data-home-block="採買摘要"] { --metric-color:#a4d9bd; }
+.home-progress { display:grid; gap:.25rem; margin-top:.45rem; }
+.home-progress progress { width:100%; height:.38rem; accent-color:var(--metric-color); border:0; border-radius:1rem; overflow:hidden; }
+.home-progress small { font-size:.72rem; }
+.startup-runner { color:var(--brand); animation: sprint-ready .65s ease-in-out infinite alternate; }
+@keyframes sprint-ready { from { transform:translateX(-3px); } to { transform:translateX(3px); } }
+@media(prefers-reduced-motion:reduce) { .startup-runner { animation:none; } }

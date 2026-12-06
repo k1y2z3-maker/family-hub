@@ -121,6 +121,10 @@ export default function Dashboard() {
           String(b.details.startTime || ""),
         ),
     );
+  const completedTasks = rows.filter(r => r.kind === "task" && !!r.completed_at).length;
+  const totalTasks = tasks.length + completedTasks;
+  const unreadDiscussions = ordinaryDiscussions.filter(unread).length;
+  const weekEvents = upcoming.filter(r => dayGap(r.start_date, d) <= 6).length;
   const important = upcoming.find((r) =>
     ["生日", "週年紀念日", "重要日期"].includes(String(r.details.type)),
   );
@@ -201,13 +205,14 @@ export default function Dashboard() {
     )
     .sort((a, b) => b.time.localeCompare(a.time));
   const sections: Record<string, React.ReactNode> = {
-    採買摘要: shopping.length > 0 && (
+    採買摘要: (
       <Card
         icon={<ShoppingBasket size={18} />}
-        title={"待購清單 · " + shopping.length}
+        title="待購清單"
         to="shopping"
       >
-        <Rows rows={shopping.slice(0, 2)} />
+        <div className="home-metric"><b>{shopping.length}</b><small>項待購</small></div>
+        {shopping.length ? <Rows rows={shopping.slice(0, 2)} /> : <small>目前沒有待購項目</small>}
       </Card>
     ),
     最近家庭動態: (
@@ -253,6 +258,7 @@ export default function Dashboard() {
     ),
     最新討論: (
       <Card icon={<MessageCircle size={18} />} title="最新家庭討論" to="forum">
+        <div className="home-metric"><b>{unreadDiscussions}</b><small>篇未讀</small></div>
         {ordinaryDiscussions.length ? (
           <Rows rows={ordinaryDiscussions.slice(0, 3)} />
         ) : (
@@ -314,7 +320,9 @@ export default function Dashboard() {
     ),
     家庭待辦: (
       <Card icon={<ListChecks size={18} />} title="家庭待辦" to="tasks">
-        <Rows rows={tasks.slice(0, 3)} check />
+        <div className="home-metric"><b>{tasks.length}</b><small>項未完成</small></div>
+        {tasks.length ? <Rows rows={tasks.slice(0, 3)} check /> : <small>目前沒有未完成待辦</small>}
+        {totalTasks > 0 && <div className="home-progress"><progress aria-label="家庭待辦完成比例" max={totalTasks} value={completedTasks} /><small>已完成 {completedTasks} / {totalTasks} 項</small></div>}
       </Card>
     ),
     我的待辦: tasks.some((r) => r.details.assignees?.includes(me.id)) && (
@@ -325,8 +333,10 @@ export default function Dashboard() {
         />
       </Card>
     ),
-    近期活動: upcoming.length > 0 && (
+    近期活動: (
       <Card icon={<CalendarDays size={18} />} title="近期活動" to="calendar">
+        <div className="home-metric"><b>{weekEvents}</b><small>未來 7 天</small></div>
+        {!upcoming.length && <small>目前沒有近期活動</small>}
         {upcoming.slice(0, 3).map((r) => {
           const date = r.start_date,
             gap = dayGap(date, d),
