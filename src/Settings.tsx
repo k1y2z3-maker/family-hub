@@ -49,7 +49,7 @@ export default function Settings() {
   const save = (v: Record<string, unknown>) => run(() => pref(me.id, v)),
     order: string[] = blockOrder(p.blocks),
     hidden: string[] = p.hidden || (p.blocks ? ["投票提醒"] : defaultHidden),
-    short: string[] = p.shortcuts || quickDefault;
+    short: string[] = (p.shortcuts || quickDefault).filter(k => k !== "collection");
   return (
     <>
       <Heading title="個人設定" eyebrow="PREFERENCES" />
