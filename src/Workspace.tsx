@@ -308,7 +308,7 @@ export function HouseholdScreen({
             </button>
           </div>
         </aside>
-        <main className="content">
+        <main className={page === "home" ? "content home-content" : "content"}>
           <div className="status-safe-spacer" aria-hidden="true" />
           <header className="top">
             <span>
