@@ -1731,7 +1731,7 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e9dcd7; }
    Retain safe-area protection, touch targets, natural height and large-text layout. */
 @media (max-width:760px) {
   html:not(.large) .content.home-content > .status-safe-spacer {
-    height:calc(env(safe-area-inset-top, 0px) + 30px);
+    height:calc(env(safe-area-inset-top, 0px) + 28px);
     background:var(--bg);
     pointer-events:none;
   }
