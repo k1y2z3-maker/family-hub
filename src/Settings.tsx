@@ -163,7 +163,6 @@ export default function Settings() {
               "list",
               "event",
               "trip",
-              "collection",
             ] as Kind[]
           ).map((k) => (
             <button
