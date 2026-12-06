@@ -41,7 +41,7 @@ export const defaultHidden = [
   "重要日期",
   "投票提醒",
 ];
-export const quickDefault = ["trip", "collection"];
+export const quickDefault = ["trip"];
 export default function Dashboard() {
   const { data, me, edit } = useHub(),
     rows = live(data.rows),
@@ -456,7 +456,7 @@ export default function Dashboard() {
       </section>
       {boardFirst && sections["重要公告"]}
       <div className="quickbar">
-        {((data.prefs.shortcuts || quickDefault) as Kind[]).map((k) => (
+        {((data.prefs.shortcuts || quickDefault) as Kind[]).filter(k => k !== "collection").map((k) => (
           <button
             key={k}
             onClick={() =>
