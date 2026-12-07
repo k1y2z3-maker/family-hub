@@ -459,6 +459,7 @@ export default function Dashboard() {
         {((data.prefs.shortcuts || quickDefault) as Kind[]).filter(k => k !== "collection").map((k) => (
           <button
             key={k}
+            className={k === "trip" ? "trip-shortcut" : undefined}
             onClick={() =>
               path(
                 (
