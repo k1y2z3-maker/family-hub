@@ -3,7 +3,7 @@ import { useHub } from "./context";
 import { Heading, Card } from "./components";
 import { rpc, sb, stamp } from "./client";
 import { checked, table } from "./data";
-import { upload } from "./media";
+import { upload, Photo } from "./media";
 import { path } from "./types";
 export default function Admin() {
   const { data, me, run, message, sync } = useHub(),
@@ -63,7 +63,7 @@ export default function Admin() {
         </label>
       </Card>
       <Card title="服務狀態">
-        <p>App 1.1.2 · 最近同步狀態 {sync}</p>
+        <p>App 1.1.28 · 最近同步狀態 {sync}</p>
         <button
           onClick={() => run(async () => setHealth(await rpc("system_health")))}
         >
@@ -111,7 +111,8 @@ export default function Admin() {
           載入授權名單
         </button>
         {slots?.map((s) => (
-          <div key={s.slot} className="orderrow">
+          <div key={s.slot} className="member-slot-card">
+          <div className="orderrow">
             <span>
               {s.email}
               <small>
@@ -149,6 +150,21 @@ export default function Admin() {
             >
               變更角色
             </button>
+          </div>
+          {!s.user_id && s.active && s.role === "member" && (
+            <div className="default-avatar-setting">
+              <span className="avatar member-avatar">{s.default_avatar ? <Photo name={s.default_avatar} alt="預設頭像" /> : "家"}</span>
+              <label className="file">
+                {s.default_avatar ? "更換預設頭像" : "上傳預設頭像"}
+                <input type="file" accept="image/*" onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) run(async () => { await upload(f, null, "default-avatar", undefined, s.slot); show(await table("member_slots", "slot")); });
+                }} />
+              </label>
+            </div>
+          )}
+          <small>{s.user_id ? "已登入 · 本人可自行更換頭像" : "尚未登入"}</small>
           </div>
         ))}
       </Card>
