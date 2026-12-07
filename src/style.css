@@ -1779,3 +1779,9 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e0c9c0; }
   }
   .bottom button { border-radius:.7rem; min-height:max(44px, 2.9rem); }
 }
+
+/* V1.1.27: subtle emphasis for the home travel shortcut only. */
+.home-content .quickbar .trip-shortcut { background:var(--soft); border-color:var(--muted); color:var(--ink); }
+html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut { background:#eee1d0; border-color:#c9af93; color:#654a36; }
+.home-content .quickbar .trip-shortcut strong { font-weight:700; }
+.home-content .quickbar .trip-shortcut > svg:last-child { color:var(--brand); }
