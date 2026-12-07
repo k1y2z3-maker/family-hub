@@ -40,6 +40,7 @@ export async function upload(
   rid: string | null,
   purpose = "content",
   progress: (n: number) => void = () => {},
+  avatarSlot?: number,
 ) {
   if (!file.type.startsWith("image/")) throw Error("請選擇圖片");
   progress(5);
@@ -68,14 +69,13 @@ export async function upload(
       );
     if (!blob || blob.size > 1048576) throw Error("圖片壓縮後仍過大，請先裁切");
     progress(30);
-    const key = await rpc<string>("reserve_image", {
-      rid,
-      purpose_name: purpose,
-      extension: blob.type === "image/webp" ? "webp" : "jpg",
-    });
+    const extension = blob.type === "image/webp" ? "webp" : "jpg";
+    const key = purpose === "default-avatar"
+      ? await rpc<string>("reserve_default_avatar", { slot_no: avatarSlot, extension })
+      : await rpc<string>("reserve_image", { rid, purpose_name: purpose, extension });
     try {
       await transmit(blob, key, progress);
-      await rpc("finish_image", { key });
+      await rpc(purpose === "default-avatar" ? "finish_default_avatar" : "finish_image", { key });
       progress(100);
     } catch (e) {
       await sb.rpc("cancel_upload", { key });
