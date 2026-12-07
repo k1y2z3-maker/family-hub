@@ -1785,3 +1785,11 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e0c9c0; }
 html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut { background:#eee1d0; border-color:#c9af93; color:#654a36; }
 .home-content .quickbar .trip-shortcut strong { font-weight:700; }
 .home-content .quickbar .trip-shortcut > svg:last-child { color:var(--brand); }
+
+/* V1.1.28: administrator-only preset avatar controls */
+.member-slot-card { padding:.75rem 0; border-bottom:1px solid var(--edge); min-width:0; }
+.member-slot-card .orderrow { flex-wrap:wrap; overflow-wrap:anywhere; }
+.default-avatar-setting { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin:.5rem 0; }
+.default-avatar-setting .avatar { width:48px; height:48px; flex-shrink:0; }
+.default-avatar-setting .file { min-width:0; flex:1; flex-wrap:wrap; }
+.default-avatar-setting input { max-width:100%; }
