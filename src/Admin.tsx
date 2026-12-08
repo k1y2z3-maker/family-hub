@@ -63,7 +63,7 @@ export default function Admin() {
         </label>
       </Card>
       <Card title="服務狀態">
-        <p>App 1.1.30 · 最近同步狀態 {sync}</p>
+        <p>App 1.1.31 · 最近同步狀態 {sync}</p>
         <button
           onClick={() => run(async () => setHealth(await rpc("system_health")))}
         >
