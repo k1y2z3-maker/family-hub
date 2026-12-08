@@ -149,7 +149,7 @@ export default function Pages({
         <Heading title="關於 Family Hub" />
         <Card title="Family Hub">
           <p>私人家庭論壇與生活協作空間</p>
-          <small>版本 1.1.28 · Asia/Taipei</small>
+          <small>版本 1.1.29 · Asia/Taipei</small>
           <nav className="policy-links" aria-label="服務政策">
             <a href={base + "privacy.html"}>隱私權政策</a>
             <a href={base + "terms.html"}>服務條款</a>
