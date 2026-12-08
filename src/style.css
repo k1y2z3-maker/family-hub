@@ -1782,9 +1782,10 @@ html:not([data-theme="dark"]) .home-progress { --soft:#e0c9c0; }
 
 /* V1.1.27: subtle emphasis for the home travel shortcut only. */
 .home-content .quickbar .trip-shortcut { background:var(--soft); border-color:var(--muted); color:var(--ink); }
-html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut { background:#eee1d0; border-color:#c9af93; color:#654a36; }
+html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut { background:#e1ddd7; border-color:#b9afa3; color:#514a43; }
 .home-content .quickbar .trip-shortcut strong { font-weight:700; }
 .home-content .quickbar .trip-shortcut > svg:last-child { color:var(--brand); }
+html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut > svg:last-child { color:#72685e; }
 
 /* V1.1.28: administrator-only preset avatar controls */
 .member-slot-card { padding:.75rem 0; border-bottom:1px solid var(--edge); min-width:0; }
