@@ -1794,3 +1794,12 @@ html:not([data-theme="dark"]) .home-content .quickbar .trip-shortcut > svg:last-
 .default-avatar-setting .avatar { width:48px; height:48px; flex-shrink:0; }
 .default-avatar-setting .file { min-width:0; flex:1; flex-wrap:wrap; }
 .default-avatar-setting input { max-width:100%; }
+
+/* V1.1.30: larger home welcome portrait and shorter mobile navigation. */
+.home-content .welcome .avatar { width:56px; height:56px; }
+@media (max-width:760px) {
+  html:not(.large) .home-content .welcome .avatar { width:52px; height:52px; }
+  html:not(.large) .bottom { padding:2px .25rem; }
+  html:not(.large) .bottom button { min-height:44px; padding:2px .15rem; gap:1px; }
+  html:not(.large) .bottom button svg { width:20px; height:20px; }
+}
